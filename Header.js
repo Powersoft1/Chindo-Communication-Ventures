@@ -782,7 +782,7 @@ class DynamicHeaderSidebar {
         
         /* Main content adjustment */
         .container {
-            margin-top: 20px;
+            margin-top: 40px;
             transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             min-height: calc(100vh - 60px);
             background: #f8f9fa;
