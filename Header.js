@@ -111,8 +111,9 @@ class DynamicHeaderSidebar {
         // Common items for all users - placed first
         const commonItems = [
             { type: 'divider', label: 'Quick Actions' },
+            { icon: 'tachometer-alt', text: 'Dashboard', href: 'index.html' },
             { icon: 'shopping-cart', text: 'Place Order', href: 'orders.html' },
-            { icon: 'comments', text: 'Live Chat', href: 'chat.html' },
+            { icon: 'comments', text: 'Live Chat', href: 'chat-list.html' },
         ];
 
         // Admin specific items
@@ -169,7 +170,8 @@ class DynamicHeaderSidebar {
 
         const defaultItems = [
             { type: 'divider', label: 'Quick Actions' },
-            { icon: 'shopping-cart', text: 'Place Order', href: 'order.html' },
+            { icon: 'tachometer-alt', text: 'Dashboard', href: 'index.html' },
+            { icon: 'shopping-cart', text: 'Place Order', href: 'orders.html' },
             { type: 'divider', label: 'General' },
             { icon: 'info-circle', text: 'About Us', href: 'about.html' },
             { icon: 'headset', text: 'Contact Support', href: 'contact.html' },
@@ -296,7 +298,7 @@ class DynamicHeaderSidebar {
                     <div class="app-version">v2.1.0</div>
                     <div class="app-status">
                         <i class="fas fa-circle online-dot"></i>
-                        <span>System Online</span>
+                        <span>System Online <b>(Testing Mode)</b></span>
                     </div>
                 </div>
             </aside>
