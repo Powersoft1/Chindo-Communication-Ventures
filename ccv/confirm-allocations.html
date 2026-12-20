@@ -70,6 +70,7 @@
         .request-qty .lbl { font-size: 0.62rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-top: 4px; }
 
         .request-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .request-disabled-reason { max-width: 190px; color: var(--text-muted); font-size: .7rem; }
 
         .empty-state { text-align: center; padding: 60px 20px; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px dashed var(--border-color); }
         .empty-state i { font-size: 3rem; color: var(--success); margin-bottom: 12px; }
@@ -147,8 +148,10 @@
                 grid-column: 1 / -1; 
                 width: 100%; 
                 margin-top: 4px; 
+                flex-direction: column;
             }
             .request-actions .btn { width: 100%; padding: 10px; font-size: 0.9rem; }
+            .request-disabled-reason { width: 100%; max-width: none; }
         }
     </style>
 </head>
@@ -188,7 +191,7 @@
                         <div><strong>Your allocations only.</strong> These are stock allocations assigned to you. Tap <strong>Confirm</strong> to add each one to your stock. No other user can see or confirm these records.</div>
                     </div>
 
-                    <div class="cs-cache-status" id="cs-cache-status">Loading saved data…</div>
+                    <div class="cs-cache-status" id="cs-cache-status">Loading allocations…</div>
 
                     <div class="action-bar">
                         <div class="info">You have <span id="pending-count">0</span> pending allocation(s)</div>
@@ -266,7 +269,6 @@
     let isProcessing = false;
     let pendingConfirmRequests = null;
     let requestDataReady = false;
-    let hasCachedRequests = false;
 
     const requestInFlight = new Set();
     const locallyConfirmed = new Set();
@@ -394,8 +396,8 @@
                 ? new Date(timestamp.seconds * 1000)
                 : new Date(timestamp);
         if (isNaN(date.getTime())) return '';
-        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' +
-            String(date.getDate()).padStart(2, '0');
+        return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' +
+            String(date.getUTCDate()).padStart(2, '0');
     }
 
     function isRequestConfirmable(req) {
@@ -406,6 +408,20 @@
             isNaN(parsedDate.getTime()) ||
             parsedDate.toISOString().slice(0, 10) !== requestDate) return false;
         return requestDate === today || (requestDate < today && req && req.backdated === true);
+    }
+
+    function getActionBlockedReason(req) {
+        if (!navigator.onLine) return 'Connect to the internet to confirm allocations.';
+        if (!requestDataReady) return 'Waiting for allocations to sync with the server.';
+        if (isViewOnly) return 'Your role has view-only access.';
+        if (isProcessing) return 'A confirmation is already in progress.';
+        if (req && !isRequestConfirmable(req)) {
+            var requestDate = getRequestDate(req);
+            if (!requestDate) return 'This allocation has no valid date.';
+            if (requestDate > getTodayStr()) return 'This allocation is future-dated.';
+            return 'This past-dated allocation is not marked as backdated.';
+        }
+        return '';
     }
 
     function formatRequestDate(timestamp) {
@@ -441,101 +457,43 @@
         return result;
     }
 
-    function cacheKey(kind) {
-        var softwareId = typeof window.getSelectedSoftwareId === 'function' ? (window.getSelectedSoftwareId() || '_') : '_';
-        var section = currentSection || 'general';
-        var uid = currentUser ? currentUser.uid : '_';
-        return 'confirm_allocations_cache_' + softwareId + '_' + section + '_' + uid + '_' + kind;
-    }
-
-    function saveCache(kind, data) {
-        try { localStorage.setItem(cacheKey(kind), JSON.stringify({ savedAt: Date.now(), data: data })); }
-        catch (error) { console.warn('[ConfirmAlloc] Could not save cache:', error); }
-    }
-
-    function readCache(kind) {
-        try {
-            var raw = localStorage.getItem(cacheKey(kind));
-            if (!raw) return null;
-            var parsed = JSON.parse(raw);
-            return parsed && Object.prototype.hasOwnProperty.call(parsed, 'data') ? parsed.data : null;
-        } catch (error) {
-            console.warn('[ConfirmAlloc] Could not read cache:', error);
-            return null;
-        }
-    }
-
     function updateCacheStatus(state, message) {
         cacheStatusEl.className = 'cs-cache-status ' + (state || '');
         cacheStatusEl.textContent = message;
     }
 
-    function hydrateFromCache() {
-        var requests = readCache('requests');
-        var products = readCache('products');
-        var users = readCache('users');
-        var hydrated = false;
-        if (Array.isArray(requests)) {
-            pendingAllocations = requests;
-            hasCachedRequests = true;
-            hydrated = true;
+    function clearLegacyAllocationCache() {
+        try {
+            for (var i = localStorage.length - 1; i >= 0; i--) {
+                var key = localStorage.key(i);
+                if (key && key.indexOf('confirm_allocations_cache_') === 0) localStorage.removeItem(key);
+            }
+        } catch (error) {
+            console.warn('[ConfirmAlloc] Could not clear legacy page cache:', error);
         }
-        if (Array.isArray(products)) {
-            productMap = {};
-            products.forEach(function (product) { if (product && product.id) productMap[product.id] = product; });
-            hydrated = true;
-        }
-        if (users && typeof users === 'object') {
-            userMap = users;
-            hydrated = true;
-        }
-        if (hydrated) renderRequests();
-        return hydrated;
-    }
-
-    function saveCachedAdminDoc(uid, data) {
-        var cachedData = {};
-        Object.keys(data || {}).forEach(function (key) {
-            if (key === 'fullName' || key === 'selectedSection' || /role$/i.test(key)) cachedData[key] = data[key];
-        });
-        saveCache('admin_' + uid, cachedData);
     }
 
     async function loadCurrentAdminDoc(user) {
-        var cached = readCache('admin_' + user.uid);
-        if (cached && typeof cached === 'object' && Object.keys(cached).length) return cached;
-
         var userRef = window.DB.getUser(user.uid);
         try {
             var cachedDoc = await userRef.get({ source: 'cache' });
-            if (cachedDoc.exists) {
-                var cachedData = cachedDoc.data() || {};
-                saveCachedAdminDoc(user.uid, cachedData);
-                return cachedData;
-            }
+            if (cachedDoc.exists) return cachedDoc.data() || {};
         } catch (error) { console.warn('[ConfirmAlloc] Cached user profile unavailable:', error); }
 
         if (navigator.onLine) {
             try {
                 var serverDoc = await userRef.get({ source: 'server' });
-                if (serverDoc.exists) {
-                    var serverData = serverDoc.data() || {};
-                    saveCachedAdminDoc(user.uid, serverData);
-                    return serverData;
-                }
+                if (serverDoc.exists) return serverDoc.data() || {};
             } catch (error) { console.warn('[ConfirmAlloc] User profile sync unavailable:', error); }
         }
         return {};
     }
 
     async function loadMenuConfig() {
-        var cached = readCache('menuConfig');
-        if (cached && typeof cached === 'object') { menuConfig = cached; return; }
         try {
             var doc = await window.DB.getMenuConfig().get({ source: 'cache' });
             if (doc.exists) {
                 menuConfig = expandCombinedRoles((doc.data() || {}).config || {});
-                saveCache('menuConfig', menuConfig);
                 return;
             }
         } catch (error) { console.warn('[ConfirmAlloc] Cached menu config unavailable:', error); }
@@ -543,7 +501,6 @@
             try {
                 var doc = await window.DB.getMenuConfig().get({ source: 'server' });
                 menuConfig = doc.exists ? expandCombinedRoles((doc.data() || {}).config || {}) : {};
-                saveCache('menuConfig', menuConfig);
                 return;
             } catch (error) { console.warn('[ConfirmAlloc] Menu config sync unavailable:', error); }
         }
@@ -551,13 +508,10 @@
     }
 
     async function loadPageStatuses() {
-        var cached = readCache('pageStatuses');
-        if (cached && typeof cached === 'object') { pageStatuses = cached; return; }
         try {
             var doc = await window.DB.getSetting('pageStatuses').get({ source: 'cache' });
             if (doc.exists) {
                 pageStatuses = (doc.data() || {}).statuses || {};
-                saveCache('pageStatuses', pageStatuses);
                 return;
             }
         } catch (error) { console.warn('[ConfirmAlloc] Cached page status unavailable:', error); }
@@ -565,7 +519,6 @@
             try {
                 var doc = await window.DB.getSetting('pageStatuses').get({ source: 'server' });
                 pageStatuses = doc.exists ? (doc.data() || {}).statuses || {} : {};
-                saveCache('pageStatuses', pageStatuses);
                 return;
             } catch (error) { console.warn('[ConfirmAlloc] Page status sync unavailable:', error); }
         }
@@ -582,20 +535,17 @@
                 return;
             }
             currentAdminDoc = userDoc.data() || {};
-            saveCachedAdminDoc(user.uid, currentAdminDoc);
             effectiveRole = resolveEffectiveRole(currentAdminDoc, currentSection).effectiveRole;
         } catch (error) { console.warn('[ConfirmAlloc] User profile refresh unavailable:', error); }
 
         try {
             var menuDoc = await window.DB.getMenuConfig().get({ source: 'server' });
             menuConfig = menuDoc.exists ? expandCombinedRoles((menuDoc.data() || {}).config || {}) : {};
-            saveCache('menuConfig', menuConfig);
         } catch (error) { console.warn('[ConfirmAlloc] Menu config refresh unavailable:', error); }
 
         try {
             var statusDoc = await window.DB.getSetting('pageStatuses').get({ source: 'server' });
             pageStatuses = statusDoc.exists ? (statusDoc.data() || {}).statuses || {} : {};
-            saveCache('pageStatuses', pageStatuses);
         } catch (error) { console.warn('[ConfirmAlloc] Page status refresh unavailable:', error); }
 
         if (!enforceGate()) {
@@ -669,7 +619,6 @@
                 snapshot.forEach(function (doc) {
                     productMap[doc.id] = Object.assign({ id: doc.id }, doc.data());
                 });
-                saveCache('products', Object.keys(productMap).map(function (id) { return productMap[id]; }));
                 renderRequests();
             }, function (err) { console.warn('[Products listener]', err); });
     }
@@ -689,7 +638,6 @@
                         role: d.role || ''
                     };
                 });
-                saveCache('users', userMap);
                 renderRequests();
             }, function (err) { console.warn('[Users listener]', err); });
     }
@@ -704,11 +652,9 @@
             .orderBy('timestamp', 'asc')
             .onSnapshot({ includeMetadataChanges: true }, function (snapshot) {
                 var fromCache = !!(snapshot.metadata && snapshot.metadata.fromCache);
-                if (snapshot.empty && fromCache && pendingAllocations.length) {
-                    requestDataReady = !navigator.onLine && hasCachedRequests;
-                    updateCacheStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine
-                        ? 'Saved allocations · waiting for server sync'
-                        : 'Offline · showing cached allocations');
+                if (snapshot.empty && fromCache && pendingAllocations.length && !navigator.onLine) {
+                    requestDataReady = false;
+                    updateCacheStatus('offline', 'Offline · showing available allocations');
                     renderRequests();
                     return;
                 }
@@ -722,19 +668,17 @@
                 var presentIds = new Set(snapshot.docs.map(function (d) { return d.id; }));
                 locallyConfirmed.forEach(function (id) { if (!presentIds.has(id)) locallyConfirmed.delete(id); });
                 requestDataReady = !navigator.onLine || !fromCache;
-                if (!fromCache) hasCachedRequests = true;
-                saveCache('requests', pendingAllocations);
                 updateCacheStatus(fromCache ? (navigator.onLine ? 'online' : 'offline') : 'online',
                     fromCache
-                        ? (navigator.onLine ? 'Saved allocations · syncing' : 'Offline · showing cached allocations')
+                        ? (navigator.onLine ? 'Waiting for server sync' : 'Offline · showing available allocations')
                         : 'Online · allocations synced');
                 renderRequests();
             }, function (err) {
                 console.error('[Requests listener]', err);
-                requestDataReady = !navigator.onLine && hasCachedRequests;
+                requestDataReady = false;
                 updateCacheStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine
-                    ? 'Connection issue — showing saved allocations'
-                    : 'Offline · showing cached allocations');
+                    ? 'Connection issue · waiting for allocation data'
+                    : 'Offline · allocation data unavailable');
                 renderRequests();
                 showToast('Query failed — check Firestore index. ' + err.message, 'error');
             });
@@ -767,9 +711,10 @@
         var canConfirm = navigator.onLine && requestDataReady && !isViewOnly && !isProcessing;
         var hasUnconfirmableRequests = pendingAllocations.some(function (req) { return !isRequestConfirmable(req); });
         confirmAllBtn.disabled = !canConfirm || hasUnconfirmableRequests;
-        confirmAllBtn.title = hasUnconfirmableRequests
-            ? 'Future-dated or unauthorized backdated allocations cannot be confirmed.'
-            : '';
+        var firstUnconfirmable = hasUnconfirmableRequests
+            ? pendingAllocations.find(function (req) { return !isRequestConfirmable(req); })
+            : null;
+        confirmAllBtn.title = getActionBlockedReason(!canConfirm ? null : firstUnconfirmable);
 
         var canInteract = canConfirm;
 
@@ -781,6 +726,7 @@
             var productName = (prod && prod.name) || req.productName || 'Unknown';
             var inFlight = requestInFlight.has(req.id);
             var isConfirmable = isRequestConfirmable(req);
+            var blockedReason = getActionBlockedReason(req);
             var allocatorName = req.managerName || getUserDisplayName(req.manager) || 'Manager';
 
             return '' +
@@ -801,9 +747,10 @@
                         '<div class="lbl">To Add</div>' +
                     '</div>' +
                     '<div class="request-actions">' +
+                        (blockedReason ? '<span class="request-disabled-reason">' + escapeHtml(blockedReason) + '</span>' : '') +
                         '<button class="btn btn-sm btn-success confirm-single-btn ' + (inFlight ? 'loading' : '') + '" data-id="' + escapeHtml(req.id) + '" ' +
                             ((!canInteract || inFlight || !isConfirmable) ? 'disabled' : '') +
-                            (!isConfirmable ? ' title="This allocation date cannot be confirmed."' : '') + '>' +
+                            (blockedReason ? ' title="' + escapeHtml(blockedReason) + '"' : '') + '>' +
                             '<span class="btn-spinner"></span>' +
                             '<i class="fas fa-check btn-icon"></i>' +
                             '<span class="btn-label">' + (inFlight ? 'Confirming…' : 'Confirm') + '</span>' +
@@ -1083,7 +1030,6 @@
             removeCardFromList(r.id);
         });
         pendingAllocations = pendingAllocations.filter(function (p) { return !locallyConfirmed.has(p.id); });
-        saveCache('requests', pendingAllocations);
 
         showToast(
             ownReqs.length === 1
@@ -1139,6 +1085,7 @@
         initLoading.style.display = 'block';
         gateEl.style.display = 'none';
         contentEl.style.display = 'none';
+        clearLegacyAllocationCache();
 
         var ready = await waitForReady(15000);
         if (!ready) { showGate('blocked', 'Firebase Not Ready', 'The application could not initialize in time.', null); return; }
@@ -1155,7 +1102,6 @@
                 currentSection = authData.section || 'general';
             } catch (e) { currentSection = 'general'; }
 
-            hydrateFromCache();
             currentAdminDoc = await loadCurrentAdminDoc(user);
 
             var roleInfo = resolveEffectiveRole(currentAdminDoc, currentSection);
@@ -1172,7 +1118,7 @@
             if (isViewOnly) readonlyBanner.classList.add('active');
             updateCacheStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine
                 ? 'Online · syncing allocations'
-                : 'Offline · showing cached allocations');
+                : 'Offline · waiting for allocation data');
             renderRequests();
 
             listenToProducts();
@@ -1186,7 +1132,7 @@
 
     window.addEventListener('online', function () {
         requestDataReady = false;
-        updateCacheStatus('online', 'Back online · syncing saved allocations');
+        updateCacheStatus('online', 'Back online · syncing allocations');
         renderRequests();
         if (currentUser) {
             listenToRequests();
@@ -1195,8 +1141,8 @@
     });
 
     window.addEventListener('offline', function () {
-        requestDataReady = hasCachedRequests;
-        updateCacheStatus('offline', 'Offline · showing cached allocations');
+        requestDataReady = false;
+        updateCacheStatus('offline', 'Offline · waiting for allocation data');
         renderRequests();
     });
 
