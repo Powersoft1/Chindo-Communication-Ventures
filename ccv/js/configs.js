@@ -72,6 +72,48 @@ var dbjsConfig = {
             address: "NO23 PowerSoft Office, Abuja, Nigeria",
             email: "developers@powersoft1.site",
             phone: "08134675678",
+            
+            // POWER SOFT PWA CONFIGURATION
+pwa: {
+    enabled: true,
+
+    installPrompt: true,
+    offlineMode: true,
+    offlineDownload: true,
+    autoUpdate: true,
+    deviceFeatures: true,
+    applicationMenu: true,
+
+    offline: {
+        strategy: 'all-pages',
+        discoverPages: true,
+        downloadAllPages: true,
+
+        maxPages: 0,       // 0 = no configured page-count limit
+        maxFileSize: 0,    // 0 = no configured individual file-size limit
+
+        includeAssets: true,
+        includeCss: true,
+        includeJavaScript: true,
+        includeImages: true,
+        includeFonts: true,
+
+        exclude: [
+            '/api/',
+            '/admin/private/'
+        ]
+    },
+
+    menu: {
+        refresh: true,
+        openInChrome: true,
+        copyUrl: true,
+        share: true,
+        offlineDownload: true,
+        update: true,
+        appInfo: true
+    },
+},
             projects: {
                 development1: {
                     apiKey: "AIzaSyADLJW6p_H4BiYaPS8Yx4HhqFGEda9z9tw",
@@ -98,6 +140,48 @@ var dbjsConfig = {
             address: "Funtua yasha road; Funtua yasha road; Malumfashi; Katsina; Nigeria",
             email: "lawaltukurlawalmlf@gmail.com",
             phone: "07026145264",
+
+            // POWER SOFT PWA CONFIGURATION
+pwa: {
+    enabled: true,
+
+    installPrompt: true,
+    offlineMode: true,
+    offlineDownload: true,
+    autoUpdate: true,
+    deviceFeatures: true,
+    applicationMenu: true,
+
+    offline: {
+        strategy: 'all-pages',
+        discoverPages: true,
+        downloadAllPages: true,
+
+        maxPages: 0,       // 0 = no configured page-count limit
+        maxFileSize: 0,    // 0 = no configured individual file-size limit
+
+        includeAssets: true,
+        includeCss: true,
+        includeJavaScript: true,
+        includeImages: true,
+        includeFonts: true,
+
+        exclude: [
+            '/api/',
+            '/admin/private/'
+        ]
+    },
+
+    menu: {
+        refresh: true,
+        openInChrome: true,
+        copyUrl: true,
+        share: true,
+        offlineDownload: true,
+        update: true,
+        appInfo: true
+    },
+},
             projects: {
                 Main: {
                     apiKey: "AIzaSyCnhGOC4W80gSBjGhC_DdzeYZxalHkkrTQ",
