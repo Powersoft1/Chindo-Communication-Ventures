@@ -74,6 +74,7 @@ var dbjsConfig = {
             phone: "08134675678",
             
             // POWER SOFT PWA CONFIGURATION
+            
 pwa: {
     enabled: true,
 
@@ -82,15 +83,17 @@ pwa: {
     offlineDownload: true,
     autoUpdate: true,
     deviceFeatures: true,
-    applicationMenu: true,
+
+    // Application Menu
+    showMenu: "optional",
 
     offline: {
         strategy: 'all-pages',
         discoverPages: true,
         downloadAllPages: true,
 
-        maxPages: 0,       // 0 = no configured page-count limit
-        maxFileSize: 0,    // 0 = no configured individual file-size limit
+        maxPages: 0,
+        maxFileSize: 0,
 
         includeAssets: true,
         includeCss: true,
@@ -102,18 +105,9 @@ pwa: {
             '/api/',
             '/admin/private/'
         ]
-    },
-
-    menu: {
-        refresh: true,
-        openInChrome: true,
-        copyUrl: true,
-        share: true,
-        offlineDownload: true,
-        update: true,
-        appInfo: true
-    },
+    }
 },
+
             projects: {
                 development1: {
                     apiKey: "AIzaSyADLJW6p_H4BiYaPS8Yx4HhqFGEda9z9tw",
@@ -142,6 +136,7 @@ pwa: {
             phone: "07026145264",
 
             // POWER SOFT PWA CONFIGURATION
+            
 pwa: {
     enabled: true,
 
@@ -150,15 +145,17 @@ pwa: {
     offlineDownload: true,
     autoUpdate: true,
     deviceFeatures: true,
-    applicationMenu: true,
+
+    // Application Menu
+    showMenu: "optional",
 
     offline: {
         strategy: 'all-pages',
         discoverPages: true,
         downloadAllPages: true,
 
-        maxPages: 0,       // 0 = no configured page-count limit
-        maxFileSize: 0,    // 0 = no configured individual file-size limit
+        maxPages: 0,
+        maxFileSize: 0,
 
         includeAssets: true,
         includeCss: true,
@@ -170,18 +167,9 @@ pwa: {
             '/api/',
             '/admin/private/'
         ]
-    },
-
-    menu: {
-        refresh: true,
-        openInChrome: true,
-        copyUrl: true,
-        share: true,
-        offlineDownload: true,
-        update: true,
-        appInfo: true
-    },
+    }
 },
+            
             projects: {
                 Main: {
                     apiKey: "AIzaSyCnhGOC4W80gSBjGhC_DdzeYZxalHkkrTQ",
