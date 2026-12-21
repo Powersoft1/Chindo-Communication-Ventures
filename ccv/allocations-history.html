@@ -71,6 +71,15 @@
         .sort-button i { opacity: .48; font-size: .75rem; }
         .sort-button[aria-sort="ascending"] i, .sort-button[aria-sort="descending"] i { opacity: 1; }
         .history-table tr:hover { background: var(--table-hover-bg); }
+        .allocation-people-cell { min-width: 150px; }
+        .allocation-people-cell .user-cell { gap: 7px; margin: 3px 0; }
+        .allocation-people-cell .user-avatar { width: 28px; height: 28px; font-size: .62rem; }
+        .allocation-people-cell .user-name { max-width: 145px; font-size: .78rem; }
+        .export-menu-wrap { position: relative; }
+        .export-menu { position: absolute; top: calc(100% + 5px); right: 0; z-index: 20; min-width: 130px; padding: 5px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--card-bg); box-shadow: var(--shadow); }
+        .export-menu[hidden] { display: none; }
+        .export-menu button { display: flex !important; width: 100% !important; justify-content: flex-start !important; padding: 8px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--text-color); cursor: pointer; }
+        .export-menu button:hover, .export-menu button:focus-visible { background: var(--table-hover-bg); }
 
         .user-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .user-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.72rem; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); flex-shrink: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.6); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
@@ -320,9 +329,16 @@
                                 <button id="resetFilters" class="btn btn-secondary">
                                     <i class="fas fa-undo"></i> Reset
                                 </button>
-                                <button id="exportBtn" class="btn btn-success">
-                                    <i class="fas fa-file-export"></i> Export CSV
-                                </button>
+                                <div class="export-menu-wrap">
+                                    <button id="exportBtn" class="btn btn-success" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu">
+                                        <i class="fas fa-file-export"></i> Export
+                                    </button>
+                                    <div id="exportMenu" class="export-menu" role="menu" hidden>
+                                        <button type="button" role="menuitem" data-export-format="pdf">PDF</button>
+                                        <button type="button" role="menuitem" data-export-format="csv">CSV</button>
+                                        <button type="button" role="menuitem" data-export-format="json">JSON</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <details class="advanced-filters">
@@ -373,6 +389,7 @@
                                         <th><button class="sort-button" type="button" data-sort="quantityAllocated" aria-sort="none">Allocation <i class="fas fa-sort" aria-hidden="true"></i></button></th>
                                         <th><button class="sort-button" type="button" data-sort="newSellerStock" aria-sort="none">New Seller Stock <i class="fas fa-sort" aria-hidden="true"></i></button></th>
                                         <th><button class="sort-button" type="button" data-sort="status" aria-sort="none">Status <i class="fas fa-sort" aria-hidden="true"></i></button></th>
+                                        <th>Users</th>
                                         <th>Data</th>
                                         <th>View</th>
                                     </tr>
@@ -438,6 +455,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script src="js/common.js"></script>
     <script src="js/db.js"></script>
@@ -534,6 +552,7 @@
     const applyBtn           = document.getElementById('applyFilters');
     const resetBtn           = document.getElementById('resetFilters');
     const exportBtn          = document.getElementById('exportBtn');
+    const exportMenu         = document.getElementById('exportMenu');
 
     const pageSizeSelect     = document.getElementById('pageSize');
     const firstPageBtn       = document.getElementById('firstPage');
@@ -934,6 +953,14 @@
         const u = userMap[uid];
         if (u && (u.fullName || u.email)) return u.fullName || u.email;
         return fallback || uid.substring(0, 8);
+    }
+
+    function getAllocationPersonName(name, uid) {
+        if (name) return name;
+        if (currentUser && uid === currentUser.uid && currentUserData && currentUserData.fullName) {
+            return currentUserData.fullName;
+        }
+        return (userMap[uid] && userMap[uid].fullName) || 'Unknown';
     }
 
     function getUserAvatarHtml(uid, fallbackName, extraClass) {
@@ -1621,6 +1648,8 @@
             const cached = cachedMode || allocation._cacheStatus === 'cached';
             const stockTransition = (Number(allocation.previousSellerStock) || 0) +
                 ' &rarr; ' + (Number(allocation.newSellerStock) || 0);
+            const salesManagerName = getAllocationPersonName(allocation.salesManagerName, allocation.salesManagerId);
+            const allocatorName = getAllocationPersonName(allocation.managerName, allocation.manager);
 
             return '<tr>' +
                 '<td style="white-space:nowrap;">' + formatDate(allocation.timestamp) + '</td>' +
@@ -1628,6 +1657,16 @@
                 '<td><span class="qty-badge">+' + (Number(allocation.quantityAllocated) || 0) + '</span></td>' +
                 '<td>' + stockTransition + '</td>' +
                 '<td><span class="status-pill ' + statusClass + '">' + escapeHtml(getAllocationStatusLabel(allocation.status)) + '</span></td>' +
+                '<td class="allocation-people-cell" aria-label="Sales Manager and Allocated By">' +
+                    '<div class="user-cell" aria-label="Sales Manager: ' + escapeHtml(salesManagerName) + '">' +
+                        getUserAvatarHtml(allocation.salesManagerId, salesManagerName, '') +
+                        '<span class="user-name">' + escapeHtml(salesManagerName) + '</span>' +
+                    '</div>' +
+                    '<div class="user-cell" aria-label="Allocated By: ' + escapeHtml(allocatorName) + '">' +
+                        getUserAvatarHtml(allocation.manager, allocatorName, 'allocator-avatar') +
+                        '<span class="user-name">' + escapeHtml(allocatorName) + '</span>' +
+                    '</div>' +
+                '</td>' +
                 '<td>' + (cached
                     ? '<span class="badge-cache-data">Cached</span>'
                     : '<span class="badge-live-data">Live</span>') + '</td>' +
@@ -1818,12 +1857,7 @@
         applyFilters();
     }
 
-    function exportCSV() {
-        if (filteredAllocations.length === 0) {
-            showToast('No data to export', 'warning');
-            return;
-        }
-
+    function getExportData() {
         const headers = [
             'Date', 'Sales Manager', 'Sales Manager Email',
             'Product', 'Quantity',
@@ -1861,22 +1895,89 @@
             base.push(a.dailyDocId || '');
             return base;
         });
+        return { headers: headers, rows: rows };
+    }
 
-        const csv = [headers, ...rows].map(row =>
-            row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
-        ).join('\n');
-
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
+    function downloadExport(content, mimeType, extension) {
+        const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
         link.href = url;
-        link.download = 'allocation-history-' + new Date().toISOString().slice(0, 10) + '.csv';
+        link.download = 'allocation-history-' + new Date().toISOString().slice(0, 10) + '.' + extension;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
-        showToast('Export complete', 'success');
+    function exportCSV(data) {
+        const csv = [data.headers, ...data.rows].map(row =>
+            row.map(cell => '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"').join(',')
+        ).join('\n');
+        downloadExport('\uFEFF' + csv, 'text/csv;charset=utf-8;', 'csv');
+    }
+
+    function exportJSON(data) {
+        const records = data.rows.map(row => data.headers.reduce((record, header, index) => {
+            record[header] = row[index];
+            return record;
+        }, {}));
+        downloadExport(JSON.stringify(records, null, 2), 'application/json;charset=utf-8;', 'json');
+    }
+
+    function exportPDF(data) {
+        if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+            showToast('PDF export is unavailable. Check your internet connection and try again.', 'error');
+            return false;
+        }
+
+        const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 12;
+        const lineHeight = 4;
+        let y = margin;
+        doc.setFontSize(15);
+        doc.text('Allocation History', margin, y);
+        y += 8;
+        doc.setFontSize(8);
+
+        data.rows.forEach((row, index) => {
+            const text = data.headers.map((header, column) =>
+                header + ': ' + String(row[column] == null ? '' : row[column])
+            ).join(' | ');
+            const lines = doc.splitTextToSize((index + 1) + '. ' + text, pageWidth - margin * 2);
+            const blockHeight = lines.length * lineHeight + 3;
+            if (y + blockHeight > pageHeight - margin) {
+                doc.addPage();
+                y = margin;
+            }
+            doc.text(lines, margin, y);
+            y += blockHeight;
+        });
+        doc.save('allocation-history-' + new Date().toISOString().slice(0, 10) + '.pdf');
+        return true;
+    }
+
+    function exportData(format) {
+        if (filteredAllocations.length === 0) {
+            showToast('No data to export', 'warning');
+            return;
+        }
+
+        const data = getExportData();
+        if (format === 'pdf') {
+            if (exportPDF(data)) showToast('Export complete', 'success');
+        } else {
+            if (format === 'json') exportJSON(data);
+            else exportCSV(data);
+            showToast('Export complete', 'success');
+        }
+    }
+
+    function setExportMenuOpen(open) {
+        exportMenu.hidden = !open;
+        exportBtn.setAttribute('aria-expanded', String(open));
     }
 
     function showPageContent() {
@@ -1972,7 +2073,19 @@
         pageSize = 20;
         applyBtn.addEventListener('click', applyFilters);
         resetBtn.addEventListener('click', resetFilters);
-        exportBtn.addEventListener('click', exportCSV);
+        exportBtn.addEventListener('click', () => setExportMenuOpen(exportMenu.hidden));
+        exportMenu.querySelectorAll('[data-export-format]').forEach(button => {
+            button.addEventListener('click', () => {
+                setExportMenuOpen(false);
+                exportData(button.dataset.exportFormat);
+            });
+        });
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.export-menu-wrap')) setExportMenuOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setExportMenuOpen(false);
+        });
         syncBtn.addEventListener('click', () => {
             if (dataMode.value === 'live') loadAllocations(true);
         });
