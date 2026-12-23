@@ -38,15 +38,15 @@
         .stat-number.text-info { color: var(--info); }
 
         /* Filters */
-        .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 1px solid var(--border-color); }
+        .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
         .filter-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
         .filter-group { min-width: 0; }
         .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: #000; font-size: 0.88rem; font-family: inherit; box-sizing: border-box; }
         .filter-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
         .filter-group.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
-        .filter-group.buttons .btn { flex: 1 1 auto; }
-        .advanced-filters { width: 100%; border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .filter-group.buttons .btn { flex: 0 0 auto; }
+        .advanced-filters { width: 100%; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 12px; }
         .advanced-filters summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-color); font-weight: 700; font-size: .84rem; list-style: none; }
         .advanced-filters summary::-webkit-details-marker { display: none; }
         .advanced-filters summary::after { content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-left: auto; font-size: 1.1rem; transition: transform .18s ease; }
@@ -180,7 +180,9 @@
             .page-wrapper { padding: 0 10px; }
             .filters-section { padding: 12px; }
             .filter-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-toolbar > .filter-group:first-child { grid-column: 1 / -1; }
             .filter-group.buttons { grid-column: 1 / -1; }
+            .filter-group.buttons .btn { flex: 1 1 0; }
             .advanced-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .page-header-flex { flex-direction: column; align-items: flex-start; }
             .page-header-flex h1 { font-size: 1.2rem; }
@@ -270,6 +272,56 @@
 
                     <div class="cache-status" id="cache-status">Initializing...</div>
 
+                    <div class="filters-section">
+                        <div class="filter-toolbar">
+                            <div class="filter-group">
+                                <label for="searchFilter">Search</label>
+                                <input id="searchFilter" class="filter-control" type="search" placeholder="Search allocations...">
+                            </div>
+                            <div class="filter-group buttons">
+                                <button id="applyFilters" class="btn btn-primary">
+                                    <i class="fas fa-filter"></i> Apply
+                                </button>
+                                <button id="resetFilters" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                        <details class="advanced-filters">
+                            <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
+                            <div class="advanced-filter-grid">
+                                <div class="advanced-filter-field"><label for="sellerFilter">Sales Manager</label><select id="sellerFilter"><option value="">All sales managers</option></select></div>
+                                <div class="advanced-filter-field"><label for="productFilter">Product</label><select id="productFilter"><option value="">All products</option></select></div>
+                                <div class="advanced-filter-field"><label for="statusFilter">Status</label><select id="statusFilter" class="filter-control"><option value="all">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+                                <div class="advanced-filter-field"><label for="networkFilter">Network</label><select id="networkFilter"><option value="">All networks</option></select></div>
+                                <div class="advanced-filter-field"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="">All categories</option></select></div>
+                                <div class="advanced-filter-field"><label for="labelFilter">Label</label><select id="labelFilter"><option value="">All labels</option></select></div>
+                                <div class="advanced-filter-field" id="cachedDateRangeField" style="display:none;">
+                                    <label for="dateRangePreset">Cached date range</label>
+                                    <select id="dateRangePreset">
+                                        <option value="all">All dates</option>
+                                        <option value="today">Today</option>
+                                        <option value="yesterday">Yesterday</option>
+                                        <option value="this-week">This week</option>
+                                        <option value="last-week">Last week</option>
+                                        <option value="this-month">This month</option>
+                                        <option value="last-month">Last month</option>
+                                        <option value="this-year">This year</option>
+                                        <option value="last-year">Last year</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
+                                </div>
+                                <div class="advanced-filter-field range-filter-dates" id="customDateRangeFields" style="display:none;">
+                                    <div><label for="dateRangeStart">From</label><input id="dateRangeStart" type="date"></div>
+                                    <div><label for="dateRangeEnd">To</label><input id="dateRangeEnd" type="date"></div>
+                                </div>
+                                <div class="advanced-filter-field"><label for="sellingMin">Selling value range</label><div class="range-filter"><input id="sellingMin" type="number" min="0" step="any" placeholder="Min"><input id="sellingMax" type="number" min="0" step="any" placeholder="Max"></div></div>
+                                <div class="advanced-filter-field" id="profitFilterField"><label>Profit range</label><div class="range-filter"><input id="profitMin" type="number" step="any" placeholder="Min"><input id="profitMax" type="number" step="any" placeholder="Max"></div></div>
+                                <div class="advanced-filter-field"><label>Quantity range</label><div class="range-filter"><input id="quantityMin" type="number" min="0" step="any" placeholder="Min"><input id="quantityMax" type="number" min="0" step="any" placeholder="Max"></div></div>
+                            </div>
+                        </details>
+                    </div>
+
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-number" id="stat-total">-</div>
@@ -299,56 +351,6 @@
                             <div class="stat-number text-warning" id="stat-selling">-</div>
                             <div class="stat-label">Selling Value</div>
                         </div>
-                    </div>
-
-                    <div class="filters-section">
-                        <div class="filter-toolbar">
-                            <div class="filter-group">
-                                <label for="searchFilter">Search</label>
-                                <input id="searchFilter" class="filter-control" type="search" placeholder="Search allocations...">
-                            </div>
-                            <div class="filter-group buttons">
-                                <button id="applyFilters" class="btn btn-primary">
-                                    <i class="fas fa-filter"></i> Apply
-                                </button>
-                                <button id="resetFilters" class="btn btn-secondary">
-                                    <i class="fas fa-undo"></i> Reset
-                                </button>
-                            </div>
-                        </div>
-                        <details class="advanced-filters">
-                            <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
-                            <div class="advanced-filter-grid">
-                                <div class="advanced-filter-field"><label for="sellerFilter">Sales Manager</label><select id="sellerFilter"><option value="">All sales managers</option></select></div>
-                                <div class="advanced-filter-field"><label for="productFilter">Product</label><select id="productFilter"><option value="">All products</option></select></div>
-                                <div class="advanced-filter-field"><label for="statusFilter">Status</label><select id="statusFilter" class="filter-control"><option value="all">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
-                                <div class="advanced-filter-field"><label for="networkFilter">Network</label><select id="networkFilter"><option value="">All networks</option></select></div>
-                                <div class="advanced-filter-field"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="">All categories</option></select></div>
-                                <div class="advanced-filter-field"><label for="labelFilter">Label</label><select id="labelFilter"><option value="">All labels</option></select></div>
-                                <div class="advanced-filter-field">
-                                    <label for="dateRangePreset">Date range</label>
-                                    <select id="dateRangePreset">
-                                        <option value="all">All dates</option>
-                                        <option value="today">Today</option>
-                                        <option value="yesterday">Yesterday</option>
-                                        <option value="this-week">This week</option>
-                                        <option value="last-week">Last week</option>
-                                        <option value="this-month">This month</option>
-                                        <option value="last-month">Last month</option>
-                                        <option value="this-year">This year</option>
-                                        <option value="last-year">Last year</option>
-                                        <option value="custom">Custom</option>
-                                    </select>
-                                </div>
-                                <div class="advanced-filter-field range-filter-dates" id="customDateRangeFields" style="display:none;">
-                                    <div><label for="dateRangeStart">From</label><input id="dateRangeStart" type="date"></div>
-                                    <div><label for="dateRangeEnd">To</label><input id="dateRangeEnd" type="date"></div>
-                                </div>
-                                <div class="advanced-filter-field"><label for="sellingMin">Selling value range</label><div class="range-filter"><input id="sellingMin" type="number" min="0" step="any" placeholder="Min"><input id="sellingMax" type="number" min="0" step="any" placeholder="Max"></div></div>
-                                <div class="advanced-filter-field" id="profitFilterField"><label>Profit range</label><div class="range-filter"><input id="profitMin" type="number" step="any" placeholder="Min"><input id="profitMax" type="number" step="any" placeholder="Max"></div></div>
-                                <div class="advanced-filter-field"><label>Quantity range</label><div class="range-filter"><input id="quantityMin" type="number" min="0" step="any" placeholder="Min"><input id="quantityMax" type="number" min="0" step="any" placeholder="Max"></div></div>
-                            </div>
-                        </details>
                     </div>
 
                     <div class="history-container">
@@ -501,6 +503,7 @@
     const customDate         = document.getElementById('customDate');
     const customDateGroup    = document.getElementById('customDateGroup');
     const dateRangePreset    = document.getElementById('dateRangePreset');
+    const cachedDateRangeField = document.getElementById('cachedDateRangeField');
     const customDateRangeFields = document.getElementById('customDateRangeFields');
     const dateRangeStart     = document.getElementById('dateRangeStart');
     const dateRangeEnd       = document.getElementById('dateRangeEnd');
@@ -1029,6 +1032,7 @@
     }
 
     function getDateRangeKeys() {
+        if (dataMode.value !== 'cached') return { start: '', end: '' };
         const preset = dateRangePreset.value;
         if (preset === 'all') return { start: '', end: '' };
         if (preset === 'custom') {
@@ -1063,6 +1067,13 @@
         }
 
         return { start: localDateKey(start), end: localDateKey(end) };
+    }
+
+    function updateDateRangeVisibility() {
+        const cachedMode = dataMode.value === 'cached';
+        cachedDateRangeField.style.display = cachedMode ? '' : 'none';
+        customDateRangeFields.style.display =
+            cachedMode && dateRangePreset.value === 'custom' ? 'grid' : 'none';
     }
 
     function getSelectedAllocationDateKey() {
@@ -1809,7 +1820,7 @@
         dateRangeStart.value = '';
         dateRangeEnd.value = '';
         dateRangePreset.value = 'all';
-        customDateRangeFields.style.display = 'none';
+        updateDateRangeVisibility();
         datePreset.value = 'today';
         customDate.value = localDateKey(new Date());
         customDateGroup.style.display = 'none';
@@ -1905,7 +1916,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         customDate.value = localDateKey(new Date());
         dateRangePreset.value = 'all';
-        customDateRangeFields.style.display = 'none';
+        updateDateRangeVisibility();
         pageSizeSelect.value = '20';
         pageSize = 20;
         applyBtn.addEventListener('click', applyFilters);
@@ -1929,6 +1940,7 @@
             allocationRequestVersion++;
             syncingAllocations = false;
             setAllocationSyncing(false);
+            updateDateRangeVisibility();
             serverSyncedAllocationIds.clear();
             currentPage = 1;
             if (dataMode.value === 'live') allAllocations = [];
@@ -1965,8 +1977,7 @@
         [sellingMin, sellingMax, profitMin, profitMax, quantityMin, quantityMax].forEach(input =>
             input.addEventListener('input', applyFilters));
         dateRangePreset.addEventListener('change', () => {
-            customDateRangeFields.style.display =
-                dateRangePreset.value === 'custom' ? 'grid' : 'none';
+            updateDateRangeVisibility();
             applyFilters();
         });
         [dateRangeStart, dateRangeEnd].forEach(input =>
