@@ -129,12 +129,6 @@
         .pagination-container .page-size-selector { grid-column: 2; justify-self: center; }
         .page-size-selector select { width: 54px !important; min-width: 0; padding: 4px 5px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: #000; }
         .page-info { font-size: 0.85rem; color: var(--text-muted); }
-        .history-scroll-proxy { position: relative; box-sizing: border-box; grid-column: 1 / -1; width: 100%; height: 16px; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg); scrollbar-color: var(--text-muted) var(--bg-color); }
-        .history-scroll-proxy::-webkit-scrollbar { height: 10px; }
-        .history-scroll-proxy::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--text-muted); }
-        .history-scroll-proxy::-webkit-scrollbar-track { background: var(--bg-color); }
-        .history-scroll-proxy > div { height: 1px; }
-
         .ah-details-overlay { display: none; position: fixed; inset: 0; z-index: 4500; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .62); backdrop-filter: blur(4px); }
         .ah-details-overlay.active { display: flex; }
         .ah-details-modal { display: flex; flex-direction: column; width: min(100%, 840px); max-height: 92vh; overflow: hidden; border: 1px solid var(--border-color); border-radius: 18px; background: var(--card-bg); color: var(--text-color); box-shadow: var(--shadow-lg); }
@@ -202,13 +196,10 @@
             .history-container { padding: 12px; }
             .history-table-scroll { max-height: 60vh; }
             .pagination-container { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 7px; padding-top: 8px; }
-            .history-scroll-proxy { grid-row: 1; }
             .pagination-container .pagination-controls { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px; justify-self: stretch; gap: 5px; width: 100%; }
-            .pagination-container.has-horizontal-overflow .pagination-controls { grid-row: 2; }
             .pagination-controls .pagination-btn { padding: 6px; font-size: .75rem; }
             .page-info { text-align: center; font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
             .pagination-container .page-size-selector { grid-column: 1; grid-row: 2; justify-self: center; font-size: .78rem; }
-            .pagination-container.has-horizontal-overflow .page-size-selector { grid-row: 3; }
             .page-size-selector select { width: 48px !important; padding: 3px 4px; }
             .ah-details-body { padding: 14px; }
             .ah-details-hero { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 12px; }
@@ -329,6 +320,7 @@
                             <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
                             <div class="advanced-filter-grid">
                                 <div class="advanced-filter-field"><label for="sellerFilter">Sales Manager</label><select id="sellerFilter"><option value="">All sales managers</option></select></div>
+                                <div class="advanced-filter-field"><label for="productFilter">Product</label><select id="productFilter"><option value="">All products</option></select></div>
                                 <div class="advanced-filter-field"><label for="statusFilter">Status</label><select id="statusFilter" class="filter-control"><option value="all">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
                                 <div class="advanced-filter-field"><label for="networkFilter">Network</label><select id="networkFilter"><option value="">All networks</option></select></div>
                                 <div class="advanced-filter-field"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="">All categories</option></select></div>
@@ -388,9 +380,6 @@
                         </div>
 
                         <div class="pagination-container" id="paginationContainer" style="display:none;">
-                            <div class="history-scroll-proxy" id="historyScrollProxy" role="region" tabindex="0" aria-label="Scroll table horizontally" style="display:none;">
-                                <div id="historyScrollProxyContent"></div>
-                            </div>
                             <div class="pagination-controls">
                                 <button class="pagination-btn" id="firstPage" disabled>
                                     <i class="fas fa-angle-double-left"></i>
@@ -475,7 +464,6 @@
     let pageSize = 20;
     let sortKey = 'timestamp';
     let sortDirection = -1;
-    let isSyncingHistoryScroll = false;
     let allocationDetailsReturnFocus = null;
 
     let allocationsUnsubscribe = null;
@@ -504,12 +492,10 @@
     const historyTable       = document.getElementById('historyTable');
     const emptyState         = document.getElementById('emptyState');
     const paginationContainer = document.getElementById('paginationContainer');
-    const historyContainer = document.getElementById('historyTableScroll');
-    const historyScrollProxy = document.getElementById('historyScrollProxy');
-    const historyScrollProxyContent = document.getElementById('historyScrollProxyContent');
 
     const searchFilter       = document.getElementById('searchFilter');
     const statusFilter       = document.getElementById('statusFilter');
+    const productFilter      = document.getElementById('productFilter');
     const dataMode           = document.getElementById('dataMode');
     const datePreset         = document.getElementById('datePreset');
     const customDate         = document.getElementById('customDate');
@@ -1452,6 +1438,7 @@
         const searchTerms = normalizeSearchText(searchFilter.value).trim().split(/[\s,;|]+/).filter(Boolean);
         const statusValue   = statusFilter.value;
         const selectedSeller = sellerFilter.value;
+        const selectedProduct = productFilter.value;
         const selectedNetwork = networkFilter.value;
         const selectedCategory = categoryFilter.value;
         const selectedLabel = labelFilter.value;
@@ -1467,6 +1454,7 @@
 
         filteredAllocations = getRelevantAllocations().filter(a => {
             if (selectedSeller && selectedSeller !== String(a.salesManagerId || a.salesManagerName || '')) return false;
+            if (selectedProduct && selectedProduct !== String(a.productId || a.productName || '')) return false;
 
             if (searchTerms.length) {
                 const searchableText = getAllocationSearchText(a);
@@ -1541,12 +1529,15 @@
 
     function populateAllocationFilterOptions() {
         const sellers = new Map();
+        const products = new Map();
         const networks = new Map();
         const categories = new Map();
         const labels = new Map();
         getRelevantAllocations().forEach(allocation => {
             const sellerId = allocation.salesManagerId || allocation.salesManagerName;
             if (sellerId) sellers.set(String(sellerId), allocation.salesManagerName || sellerId);
+            const productId = allocation.productId || allocation.productName;
+            if (productId) products.set(String(productId), allocation.productName || productId);
             const product = getProductById(allocation.productId) || {};
             if (product.network) networks.set(String(product.network).toLowerCase(), String(product.network));
             const category = getAllocationCategoryInfo(product);
@@ -1555,6 +1546,7 @@
         });
         [
             [sellerFilter, 'All sales managers', sellers],
+            [productFilter, 'All products', products],
             [networkFilter, 'All networks', networks],
             [categoryFilter, 'All categories', categories],
             [labelFilter, 'All labels', labels]
@@ -1589,7 +1581,6 @@
             historyTable.style.display = 'none';
             emptyState.style.display = 'block';
             paginationContainer.style.display = 'none';
-            historyScrollProxy.style.display = 'none';
             return;
         }
 
@@ -1667,18 +1658,7 @@
         prevPageBtn.disabled = cachedMode || currentPage <= 1;
         nextPageBtn.disabled = cachedMode || currentPage >= totalPages;
         lastPageBtn.disabled = cachedMode || currentPage >= totalPages;
-        updateHistoryScrollProxy();
-    }
-
-    function updateHistoryScrollProxy() {
-        const hasHorizontalOverflow = historyTable.style.display !== 'none' &&
-            historyTable.scrollWidth > historyContainer.clientWidth + 1;
-        historyScrollProxy.style.display = hasHorizontalOverflow ? 'block' : 'none';
-        paginationContainer.classList.toggle('has-horizontal-overflow', hasHorizontalOverflow);
-        historyScrollProxyContent.style.width = historyTable.scrollWidth + 'px';
-        paginationContainer.style.display =
-            dataMode.value === 'cached' && !hasHorizontalOverflow ? 'none' : '';
-        if (hasHorizontalOverflow) historyScrollProxy.scrollLeft = historyContainer.scrollLeft;
+        paginationContainer.style.display = cachedMode ? 'none' : '';
     }
 
     function goToFirst() { currentPage = 1; renderTable(); }
@@ -1816,6 +1796,7 @@
         searchFilter.value = '';
         statusFilter.value = 'all';
         sellerFilter.value = '';
+        productFilter.value = '';
         networkFilter.value = '';
         categoryFilter.value = '';
         labelFilter.value = '';
@@ -1944,20 +1925,6 @@
             }
         });
 
-        historyContainer.addEventListener('scroll', () => {
-            if (isSyncingHistoryScroll || historyScrollProxy.style.display === 'none') return;
-            isSyncingHistoryScroll = true;
-            historyScrollProxy.scrollLeft = historyContainer.scrollLeft;
-            requestAnimationFrame(() => { isSyncingHistoryScroll = false; });
-        });
-        historyScrollProxy.addEventListener('scroll', () => {
-            if (isSyncingHistoryScroll) return;
-            isSyncingHistoryScroll = true;
-            historyContainer.scrollLeft = historyScrollProxy.scrollLeft;
-            requestAnimationFrame(() => { isSyncingHistoryScroll = false; });
-        });
-        window.addEventListener('resize', updateHistoryScrollProxy);
-
         dataMode.addEventListener('change', () => {
             allocationRequestVersion++;
             syncingAllocations = false;
@@ -1993,7 +1960,7 @@
 
         searchFilter.addEventListener('input', applyFilters);
         statusFilter.addEventListener('change', applyFilters);
-        [sellerFilter, networkFilter, categoryFilter, labelFilter].forEach(select =>
+        [sellerFilter, productFilter, networkFilter, categoryFilter, labelFilter].forEach(select =>
             select.addEventListener('change', applyFilters));
         [sellingMin, sellingMax, profitMin, profitMax, quantityMin, quantityMax].forEach(input =>
             input.addEventListener('input', applyFilters));
