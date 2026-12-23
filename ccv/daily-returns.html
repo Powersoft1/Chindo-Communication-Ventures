@@ -14,6 +14,9 @@
     .page-title { margin: 20px 0; color: var(--text-color); display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
     .page-title h1 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; color: var(--primary); font-weight: 700; margin: 0; }
     .page-title h1 i { background: rgba(220, 38, 38, 0.12); padding: 12px; border-radius: 50%; font-size: 1.4rem; }
+    .cache-status { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+    .cache-status.online { color: var(--success); }
+    .cache-status.offline { color: var(--danger); }
     
     .btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
     .btn-primary { background: var(--primary); color: #fff; text-decoration: none; }
@@ -25,15 +28,20 @@
     .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; border: 1px solid var(--border-color); }
-    .filter-group { flex: 1; min-width: 200px; }
-    .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); }
-    .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); font-family: inherit; }
-    
-    .returns-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow); overflow-x: auto; border: 1px solid var(--border-color); }
+    .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+    .filter-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    .filter-group { min-width: 0; }
+    .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); font-family: inherit; box-sizing: border-box; }
+    .filter-group.buttons { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; align-items: end; }
+    .filter-group.buttons .btn { flex: 0 0 auto; }
+
+    .returns-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+    .returns-table-scroll { width: 100%; max-height: min(65vh, 620px); overflow: auto; overscroll-behavior: contain; }
     .returns-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
     .returns-table th, .returns-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; font-size: 0.88rem; }
     .returns-table th { background: var(--table-header-bg); color: var(--primary); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .returns-table > thead > tr > th { position: sticky; top: 0; z-index: 5; }
     .returns-table tbody tr:hover { background: var(--table-hover-bg); }
     
     .badge-status { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; text-transform: uppercase; letter-spacing: 0.3px; }
@@ -55,13 +63,16 @@
     .loading-spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
     @keyframes spin { to { transform: rotate(360deg); } }
     
-    .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 15px; }
+    .pagination-container { position: static; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--border-color); border-radius: 0; background: transparent; box-shadow: none; gap: 8px; }
     .pagination-controls { display: flex; gap: 8px; align-items: center; }
-    .pagination-btn { padding: 8px 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-family: inherit; }
+    .pagination-container .pagination-controls { grid-column: 1; justify-self: start; }
+    .pagination-btn { padding: 8px 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-family: inherit; width: auto !important; min-height: unset !important; }
     .pagination-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
     .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .page-size-selector { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
-    .page-size-selector select { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); }
+    .page-info { font-size: .85rem; color: var(--text-muted); }
+    .pagination-container .page-size-selector { grid-column: 2; justify-self: center; }
+    .page-size-selector { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .85rem; }
+    .page-size-selector select { width: 54px !important; min-width: 0; padding: 4px 5px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); }
     
     .toast-message { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--dark); color: #fff; padding: 12px 24px; border-radius: 60px; font-weight: 500; z-index: 3000; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 92vw; font-size: 0.85rem; text-align: center; }
     .toast-message.show { opacity: 1; }
@@ -110,15 +121,29 @@
       .container { padding: 12px 0; }
       .page-title { flex-direction: column; align-items: flex-start; }
       .page-title h1 { font-size: 1.15rem; }
-      .filters-section { flex-direction: column; }
-      .filter-group { width: 100%; }
+      .filters-section { padding: 12px; }
+      .filter-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-toolbar > .filter-group:first-child { grid-column: 1 / -1; }
+      .filter-group.buttons { grid-column: 1 / -1; }
+      .filter-group.buttons .btn { flex: 1 1 0; }
       .returns-container { padding: 12px; }
+      .returns-table-scroll { max-height: 60vh; }
+      .returns-table { min-width: 760px; }
       .returns-table th, .returns-table td { padding: 9px 6px; font-size: 0.78rem; }
-      .pagination-container { flex-direction: column; align-items: stretch; }
-      .pagination-controls { justify-content: center; }
+      .pagination-container { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 7px; }
+      .page-size-selector, .pagination-controls { justify-content: center; width: 100%; }
+      .pagination-container .pagination-controls { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px; justify-self: stretch; gap: 5px; width: 100%; }
+      .page-info { text-align: center; line-height: 1.25; overflow-wrap: anywhere; font-size: .72rem; }
+      .pagination-btn { padding: 6px; font-size: .75rem; }
+      .pagination-container .page-size-selector { grid-column: 1; grid-row: 2; justify-self: center; font-size: .78rem; }
+      .page-size-selector select { width: 48px !important; padding: 3px 4px; }
       .modal-card { max-width: 95%; }
       .modal-footer { flex-direction: column; }
       .modal-footer .btn { width: 100% !important; justify-content: center; }
+    }
+    @media (max-width: 380px) {
+      .pagination-container .pagination-controls { grid-template-columns: 28px 28px minmax(0, 1fr) 28px 28px; gap: 3px; }
+      .pagination-controls .pagination-btn { min-width: 0; padding: 5px 2px; }
     }
   </style>
 </head>
@@ -149,23 +174,18 @@
           <div class="page-title">
             <h1><i class="fas fa-clipboard-check"></i> Daily Returns</h1>
           </div>
+          <div class="cache-status" id="cacheStatus">Connecting to returns data...</div>
 
           <div class="filters-section">
-            <div class="filter-group">
-              <label>Staff Name</label>
-              <input type="text" id="staffFilter" class="filter-control" placeholder="Search staff...">
-            </div>
-            <div class="filter-group">
-              <label>From Date</label>
-              <input type="date" id="dateFrom" class="filter-control">
-            </div>
-            <div class="filter-group">
-              <label>To Date</label>
-              <input type="date" id="dateTo" class="filter-control">
-            </div>
-            <div class="filter-group" style="flex: 0 0 auto; display: flex; gap: 8px;">
-              <button id="applyFilters" class="btn btn-primary"><i class="fas fa-filter"></i> Apply</button>
-              <button id="resetFilters" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset</button>
+            <div class="filter-toolbar">
+              <div class="filter-group">
+                <label for="searchInput">Search returns</label>
+                <input type="search" id="searchInput" class="filter-control" placeholder="Name, email, dates, or products...">
+              </div>
+              <div class="filter-group buttons">
+                <button id="applyFilters" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                <button id="resetFilters" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset</button>
+              </div>
             </div>
           </div>
 
@@ -173,26 +193,28 @@
             <div id="loadingState" style="text-align:center;">
               <div class="loading-spinner"></div>
             </div>
-            <table class="returns-table" id="returnsTable" style="display:none;">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Date</th>
-                  <th>Staff</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Products</th>
-                  <th>Submitted</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="returnsBody"></tbody>
-            </table>
+            <div class="returns-table-scroll">
+              <table class="returns-table" id="returnsTable" style="display:none;">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Date</th>
+                    <th>Staff</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Products</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="returnsBody"></tbody>
+              </table>
+            </div>
             <div id="emptyState" class="empty-state" style="display:none;">
               <i class="fas fa-inbox"></i>
               <h3>No return records found</h3>
-              <p id="returnsStatus">No daily returns match the selected filters.</p>
+              <p id="returnsStatus">No non-transferred returns match your search.</p>
             </div>
             <div id="errorState" class="empty-state" style="display:none;">
               <i class="fas fa-exclamation-circle"></i>
@@ -287,9 +309,8 @@
     const emptyState = document.getElementById('emptyState');
     const errorState = document.getElementById('errorState');
     const paginationContainer = document.getElementById('paginationContainer');
-    const staffFilter = document.getElementById('staffFilter');
-    const dateFrom = document.getElementById('dateFrom');
-    const dateTo = document.getElementById('dateTo');
+    const searchInput = document.getElementById('searchInput');
+    const cacheStatus = document.getElementById('cacheStatus');
     const pageSizeSelect = document.getElementById('pageSize');
     const firstPageBtn = document.getElementById('firstPage');
     const prevPageBtn = document.getElementById('prevPage');
@@ -320,6 +341,11 @@
       toastEl.className = 'toast-message ' + type + ' show';
       clearTimeout(toastEl._hide);
       toastEl._hide = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    function setCacheStatus(message, status) {
+      cacheStatus.textContent = message;
+      cacheStatus.className = 'cache-status' + (status ? ' ' + status : '');
     }
 
     function escapeHtml(str) { 
@@ -580,6 +606,7 @@
     // ============================================================
     function loadReturns() {
       clearTimeout(returnsLoadingTimer);
+      setCacheStatus(navigator.onLine ? 'Connecting to returns data...' : 'Offline - showing cached data', navigator.onLine ? '' : 'offline');
       if (!hasLoadedReturns) {
         loadingState.style.display = 'block';
         returnsTable.style.display = 'none';
@@ -609,6 +636,7 @@
           .limit(2000)
           .onSnapshot({ includeMetadataChanges: true }, snapshot => {
             const fromCache = !!(snapshot.metadata && snapshot.metadata.fromCache);
+            setCacheStatus(fromCache ? 'Showing cached data' : 'Synced with server', fromCache ? 'offline' : 'online');
             if (fromCache && snapshot.empty && navigator.onLine) {
               return;
             }
@@ -623,6 +651,7 @@
             errorState.style.display = 'none';
           }, error => {
             console.error('[DailyReturns] listener:', error);
+            setCacheStatus('Could not sync returns data', 'offline');
             clearTimeout(returnsLoadingTimer);
             loadingState.style.display = 'none';
             if (!hasLoadedReturns) {
@@ -632,6 +661,7 @@
           });
       } catch (e) {
         console.warn('[DailyReturns] subscribe failed:', e.message);
+        setCacheStatus('Could not sync returns data', 'offline');
         clearTimeout(returnsLoadingTimer);
         loadingState.style.display = 'none';
         if (!hasLoadedReturns) {
@@ -643,20 +673,20 @@
 
     function applyFilters() {
       errorState.style.display = 'none';
-      const staffSearch = (staffFilter.value || '').toLowerCase();
-      const fromDate = dateFrom.value ? new Date(dateFrom.value) : null;
-      const toDate = dateTo.value ? new Date(dateTo.value) : null;
-      if (toDate) toDate.setHours(23, 59, 59, 999);
+      const searchTerm = searchInput.value.trim().toLowerCase();
 
       filteredReturns = allReturns.filter(r => {
-        if (staffSearch && !(r.userFullName?.toLowerCase().includes(staffSearch) || r.userEmail?.toLowerCase().includes(staffSearch))) return false;
-        if (fromDate || toDate) {
-          const subDate = timestampToDate(r.submittedAt);
-          if (!subDate) return false;
-          if (fromDate && subDate < fromDate) return false;
-          if (toDate && subDate > toDate) return false;
-        }
-        return true;
+        if (String(r.status || '').toLowerCase() === 'transferred' || r.transferredAt || r.transferredTo) return false;
+        if (!searchTerm) return true;
+        const balances = r.balances && typeof r.balances === 'object' ? r.balances : {};
+        const productText = Object.entries(balances).map(([productId, balance]) =>
+          `${productId} ${balance && balance.productName || ''} ${balance && balance.network || ''}`
+        ).join(' ');
+        const submittedDate = timestampToDate(r.submittedAt)?.toLocaleString() || '';
+        const searchableText = [
+          r.date, submittedDate, r.userFullName, r.userEmail, r.userRole, r.status || 'completed', productText
+        ].join(' ').toLowerCase();
+        return searchableText.includes(searchTerm);
       });
       currentPage = 1;
       renderTable();
@@ -808,11 +838,11 @@
       const totalPages = Math.ceil(filteredReturns.length / pageSize) || 1;
       if (filteredReturns.length === 0) {
         returnsTable.style.display = 'none'; emptyState.style.display = 'block'; paginationContainer.style.display = 'none';
-        emptyState.querySelector('h3').textContent = 'No return records found';
-        document.getElementById('returnsStatus').textContent = 'No daily returns match the selected filters.';
+        emptyState.querySelector('h3').textContent = 'No non-transferred returns found';
+        document.getElementById('returnsStatus').textContent = 'No non-transferred returns match your search.';
         return;
       }
-      returnsTable.style.display = 'table'; emptyState.style.display = 'none'; paginationContainer.style.display = 'flex';
+      returnsTable.style.display = 'table'; emptyState.style.display = 'none'; paginationContainer.style.display = 'grid';
       const start = (currentPage - 1) * pageSize;
       const pageData = filteredReturns.slice(start, start + pageSize);
       
@@ -830,9 +860,9 @@
           transferInfo = `<br><small style="color: var(--info);">- Transferred to: ${escapeHtml(r.transferredToName)}</small>`;
         }
         
-        let detailsHtml = `<tr id="${detailId}" class="details-row" style="display:none;"><td colspan="9"><table class="details-table"><thead><tr><th>Product</th><th>IN</th><th>OUT</th><th>Balance</th></tr></thead><tbody>`;
+        let detailsHtml = `<tr id="${detailId}" class="details-row" style="display:none;"><td colspan="9"><table class="details-table"><thead><tr><th>Product</th><th>Balance</th></tr></thead><tbody>`;
         for (let [pid, b] of Object.entries(balances)) {
-          detailsHtml += `<tr><td><strong>${escapeHtml(b.productName)}</strong><br><small>${escapeHtml(b.network || '')}</small></td><td>${b.in || 0}</td><td>${b.out || 0}</td><td><strong>${b.balance || 0}</strong></td></tr>`;
+          detailsHtml += `<tr><td><strong>${escapeHtml(b.productName)}</strong><br><small>${escapeHtml(b.network || '')}</small></td><td><strong>${b.balance || 0}</strong></td></tr>`;
         }
         detailsHtml += `</tbody></table></td></tr>`;
         
@@ -950,7 +980,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('applyFilters').addEventListener('click', applyFilters);
       document.getElementById('resetFilters').addEventListener('click', () => {
-        staffFilter.value = ''; dateFrom.value = ''; dateTo.value = ''; applyFilters();
+        searchInput.value = ''; applyFilters();
       });
 
       pageSizeSelect.addEventListener('change', (e) => { pageSize = parseInt(e.target.value); currentPage = 1; renderTable(); });
@@ -958,7 +988,8 @@
       prevPageBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
       nextPageBtn.addEventListener('click', () => { if (currentPage < Math.ceil(filteredReturns.length / pageSize)) { currentPage++; renderTable(); } });
       lastPageBtn.addEventListener('click', () => { currentPage = Math.ceil(filteredReturns.length / pageSize); renderTable(); });
-      staffFilter.addEventListener('keyup', (e) => { if (e.key === 'Enter') applyFilters(); });
+      searchInput.addEventListener('input', applyFilters);
+      searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyFilters(); });
 
       closeTransferModal.addEventListener('click', () => { transferModal.classList.remove('active'); currentTransferRecord = null; selectedTransferStaff = null; });
       cancelTransferBtn.addEventListener('click', () => { transferModal.classList.remove('active'); currentTransferRecord = null; selectedTransferStaff = null; });
@@ -972,11 +1003,13 @@
       });
       window.addEventListener('online', () => {
         if (!currentUser || !isPageReady) return;
+        setCacheStatus('Reconnecting to server...', '');
         syncAccessFromServer(currentUser);
         loadReturns();
         loadActiveStaff();
       });
       window.addEventListener('offline', () => {
+        setCacheStatus('Offline - showing cached data', 'offline');
         if (hasLoadedReturns) {
           loadingState.style.display = 'none';
           errorState.style.display = 'none';
