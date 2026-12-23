@@ -11,10 +11,13 @@
         .page-wrapper { margin: 20px auto; max-width: 1400px; padding: 0 20px; box-sizing: border-box; width: 100%; flex: 1; }
         .container { width: 100%; }
 
-        .page-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+        .page-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
         .page-header-flex h1 { display: flex; align-items: center; gap: 12px; font-size: 1.55rem; color: var(--primary); font-weight: 700; margin: 0; flex-wrap: wrap; }
         .page-header-flex h1 i { background: rgba(220, 38, 38, 0.12); padding: 12px; border-radius: 50%; font-size: 1.4rem; }
         .badge-admin { font-size: 0.72rem; background: rgba(220, 38, 38, 0.12); color: var(--primary); padding: 5px 12px; border-radius: 60px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; }
+        .cache-status { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+        .cache-status.online { color: var(--success); }
+        .cache-status.offline { color: var(--danger); }
 
         .btn, button { width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; min-height: unset !important; gap: 8px; font-family: inherit; transition: var(--transition); }
         .btn-primary { background: var(--primary); color: #fff; }
@@ -35,20 +38,31 @@
         .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
 
         /* Filters */
-        .summary-card { background: var(--card-bg); border-radius: var(--radius-md); padding: 15px 20px; box-shadow: var(--shadow-sm); margin-bottom: 15px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border-color); flex-wrap: wrap; }
-        .summary-card i { font-size: 1.2rem; color: var(--info); }
-        
-        .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; border: 1px solid var(--border-color); }
-        .filter-group { flex: 1; min-width: 180px; }
+        .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .filter-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+        .filter-group { min-width: 0; }
         .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); font-family: inherit; font-size: 0.88rem; }
+        .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); font-family: inherit; font-size: 0.88rem; box-sizing: border-box; }
         .filter-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12); }
+        .filter-group.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+        .filter-group.buttons .btn { flex: 0 0 auto; }
+        .advanced-filters { border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 12px; }
+        .advanced-filters summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-color); font-weight: 700; font-size: .84rem; list-style: none; }
+        .advanced-filters summary::-webkit-details-marker { display: none; }
+        .advanced-filters summary::after { content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-left: auto; font-size: 1.1rem; transition: transform .18s ease; }
+        .advanced-filters[open] summary::after { transform: rotate(90deg); }
+        .advanced-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; padding-top: 12px; }
+        .advanced-filter-field { min-width: 0; }
+        .advanced-filter-field label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: .7rem; font-weight: 700; }
+        .advanced-filter-field .filter-control { padding: 8px 9px; font-size: .8rem; }
 
         /* Table */
-        .table-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 10px; box-shadow: var(--shadow); overflow-x: auto; border: 1px solid var(--border-color); }
+        .history-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .history-table-scroll { width: 100%; max-height: min(65vh, 620px); overflow: auto; overscroll-behavior: contain; }
         .history-table { width: 100%; border-collapse: collapse; min-width: 1100px; }
         .history-table th, .history-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); color: var(--text-color); vertical-align: middle; }
         .history-table th { background: var(--table-header-bg); color: var(--primary); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .history-table > thead > tr > th { position: sticky; top: 0; z-index: 5; }
         
         .main-row { cursor: pointer; transition: background 0.15s; }
         .main-row:hover { background: var(--table-hover-bg); }
@@ -73,11 +87,17 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         
         /* Pagination */
-        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 15px; padding: 0 10px 10px; }
+        .pagination-container { position: static; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--border-color); border-radius: 0; background: transparent; box-shadow: none; gap: 8px; }
         .pagination-controls { display: flex; gap: 8px; align-items: center; }
-        .pagination-btn { padding: 8px 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .pagination-container .pagination-controls { grid-column: 1; justify-self: start; }
+        .pagination-btn { padding: 8px 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-family: inherit; width: auto !important; min-height: unset !important; }
         .pagination-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
         .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-info { font-size: .85rem; color: var(--text-muted); }
+        .pagination-container .page-size-selector { grid-column: 2; justify-self: center; }
+        .page-size-selector { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .85rem; }
+        .page-size-selector select { width: 54px !important; min-width: 0; padding: 4px 5px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: #000; }
+        body.dark-mode .filter-control, body.dark-mode .page-size-selector select { background: #ffffff !important; color: #000000 !important; }
 
         .ts-gate { max-width: 620px; margin: 60px auto; text-align: center; background: var(--card-bg); border-radius: 20px; padding: 44px 32px; box-shadow: var(--shadow); border: 1px solid var(--border-color); color: var(--text-color); }
         .ts-gate .ts-gate-icon { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: #fff; }
@@ -89,10 +109,29 @@
         @media (max-width: 768px) {
             .page-wrapper { padding: 0 10px; }
             .container { padding: 0; }
+            .page-header-flex { flex-direction: column; align-items: flex-start; }
+            .page-header-flex h1 { font-size: 1.2rem; }
             .stats-row { grid-template-columns: repeat(2, 1fr); }
-            .filters-section { flex-direction: column; align-items: stretch; }
-            .filter-group { width: 100%; }
-            .pagination-container { flex-direction: column; }
+            .filters-section { padding: 12px; }
+            .filter-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-toolbar > .filter-group:first-child { grid-column: 1 / -1; }
+            .filter-group.buttons { grid-column: 1 / -1; }
+            .filter-group.buttons .btn { flex: 1 1 0; }
+            .advanced-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .history-container { padding: 12px; }
+            .history-table-scroll { max-height: 60vh; }
+            .history-table { min-width: 760px; }
+            .pagination-container { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 7px; padding-top: 8px; }
+            .page-size-selector, .pagination-controls { justify-content: center; width: 100%; }
+            .pagination-container .pagination-controls { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px; justify-self: stretch; gap: 5px; width: 100%; }
+            .page-info { text-align: center; line-height: 1.25; overflow-wrap: anywhere; font-size: .72rem; }
+            .pagination-btn { padding: 6px; font-size: .75rem; }
+            .pagination-container .page-size-selector { grid-column: 1; grid-row: 2; justify-self: center; font-size: .78rem; }
+            .page-size-selector select { width: 48px !important; padding: 3px 4px; }
+        }
+        @media (max-width: 380px) {
+            .pagination-container .pagination-controls { grid-template-columns: 28px 28px minmax(0, 1fr) 28px 28px; gap: 3px; }
+            .pagination-controls .pagination-btn { min-width: 0; padding: 5px 2px; }
         }
     </style>
 </head>
@@ -126,10 +165,44 @@
                         </h1>
                     </div>
 
+                    <div class="cache-status" id="cache-status">Initializing...</div>
+
                     <div class="tabs" id="tabsContainer">
                         <button class="tab-btn active" data-tab="all"><i class="fas fa-list"></i> All</button>
                         <button class="tab-btn" data-tab="received"><i class="fas fa-arrow-down"></i> Received</button>
                         <button class="tab-btn" data-tab="sent"><i class="fas fa-arrow-up"></i> Sent</button>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-toolbar">
+                            <div class="filter-group">
+                                <label for="searchInput">Search transfers</label>
+                                <input type="search" id="searchInput" class="filter-control" placeholder="Staff name, email, or product">
+                            </div>
+                            <div class="filter-group buttons">
+                                <button type="button" id="applyFilters" class="btn btn-primary"><i class="fas fa-search"></i> Apply</button>
+                                <button type="button" id="resetFilters" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset</button>
+                            </div>
+                        </div>
+                        <details class="advanced-filters">
+                            <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
+                            <div class="advanced-filter-grid">
+                                <div class="advanced-filter-field">
+                                    <label for="dateFrom">From date</label>
+                                    <input type="date" id="dateFrom" class="filter-control">
+                                </div>
+                                <div class="advanced-filter-field">
+                                    <label for="dateTo">To date</label>
+                                    <input type="date" id="dateTo" class="filter-control">
+                                </div>
+                                <div class="advanced-filter-field" id="adminStaffSelector" style="display:none;">
+                                    <label for="viewStaffSelect"><i class="fas fa-user-shield"></i> Transfers for</label>
+                                    <select id="viewStaffSelect" class="filter-control">
+                                        <option value="all">All Staff</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <div class="stats-row" id="statsRow">
@@ -139,51 +212,24 @@
                         <div class="stat-card"><div class="stat-number" id="statProducts">0</div><div class="stat-label">Products Transferred</div></div>
                     </div>
 
-                    <div class="summary-card" id="adminStaffSelector" style="display:none;">
-                        <i class="fas fa-user-shield"></i>
-                        <div style="flex:1;">
-                            <strong style="font-size:0.9rem;">Viewing transfers for:</strong>
-                            <select id="viewStaffSelect" class="filter-control" style="margin-top:8px; width:100%;">
-                                <option value="all">All Staff</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="filters-section">
-                        <div class="filter-group">
-                            <label>From Date</label>
-                            <input type="date" id="dateFrom" class="filter-control">
-                        </div>
-                        <div class="filter-group">
-                            <label>To Date</label>
-                            <input type="date" id="dateTo" class="filter-control">
-                        </div>
-                        <div class="filter-group">
-                            <label>Search</label>
-                            <input type="text" id="searchInput" class="filter-control" placeholder="Search staff name, product...">
-                        </div>
-                        <div class="filter-group" style="flex: 0 0 auto; display: flex; gap: 8px;">
-                            <button id="applyFilters" class="btn btn-primary"><i class="fas fa-filter"></i> Apply</button>
-                            <button id="resetFilters" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset</button>
-                        </div>
-                    </div>
-
-                    <div class="table-container">
+                    <div class="history-container">
                         <div id="loadingState" style="text-align:center;"><div class="loading-spinner"></div></div>
-                        <table class="history-table" id="historyTable" style="display:none;">
-                            <thead>
-                                <tr>
-                                    <th style="width:30px;"></th>
-                                    <th>Date</th>
-                                    <th>Direction</th>
-                                    <th>From</th>
-                                    <th>To</th>
-                                    <th>Products</th>
-                                    <th>Transferred At</th>
-                                </tr>
-                            </thead>
-                            <tbody id="historyBody"></tbody>
-                        </table>
+                        <div class="history-table-scroll">
+                            <table class="history-table" id="historyTable" style="display:none;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:30px;"></th>
+                                        <th>Date</th>
+                                        <th>Direction</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Products</th>
+                                        <th>Transferred At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyBody"></tbody>
+                            </table>
+                        </div>
                         <div id="emptyState" class="empty-state" style="display:none;">
                             <i class="fas fa-exchange-alt" style="font-size:3rem; opacity:0.6;"></i>
                             <h3>No transfer records found</h3>
@@ -197,20 +243,20 @@
                         
                         <!-- Pagination -->
                         <div class="pagination-container" id="paginationContainer" style="display:none;">
-                            <div style="font-size:0.85rem; color:var(--text-muted);">
-                                Show: 
-                                <select id="pageSize" class="filter-control" style="width:auto; padding:4px 8px; display:inline-block; margin-left:5px;">
+                            <div class="pagination-controls">
+                                <button class="pagination-btn" id="firstPage" type="button" disabled aria-label="First page"><i class="fas fa-angle-double-left"></i></button>
+                                <button class="pagination-btn" id="prevPage" type="button" disabled aria-label="Previous page"><i class="fas fa-angle-left"></i></button>
+                                <span id="pageInfo" class="page-info">Page 1 of 1</span>
+                                <button class="pagination-btn" id="nextPage" type="button" disabled aria-label="Next page"><i class="fas fa-angle-right"></i></button>
+                                <button class="pagination-btn" id="lastPage" type="button" disabled aria-label="Last page"><i class="fas fa-angle-double-right"></i></button>
+                            </div>
+                            <div class="page-size-selector">
+                                <label for="pageSize">Show:</label>
+                                <select id="pageSize" class="filter-control">
                                     <option value="20">20</option>
                                     <option value="50" selected>50</option>
                                     <option value="100">100</option>
                                 </select>
-                            </div>
-                            <div class="pagination-controls">
-                                <button class="pagination-btn" id="firstPage" disabled><i class="fas fa-angle-double-left"></i></button>
-                                <button class="pagination-btn" id="prevPage" disabled><i class="fas fa-angle-left"></i></button>
-                                <span id="pageInfo" style="font-size:0.85rem; color:var(--text-muted); margin: 0 10px;">Page 1 of 1</span>
-                                <button class="pagination-btn" id="nextPage" disabled><i class="fas fa-angle-right"></i></button>
-                                <button class="pagination-btn" id="lastPage" disabled><i class="fas fa-angle-double-right"></i></button>
                             </div>
                         </div>
                     </div>
@@ -288,6 +334,7 @@
         const dateFrom = document.getElementById('dateFrom');
         const dateTo = document.getElementById('dateTo');
         const searchInput = document.getElementById('searchInput');
+        const cacheStatusEl = document.getElementById('cache-status');
         const adminStaffSelector = document.getElementById('adminStaffSelector');
         const viewStaffSelect = document.getElementById('viewStaffSelect');
 
@@ -296,6 +343,11 @@
         // ============================================================
         function showToast(message, type = 'success') {
             if (typeof window.showToast === 'function') return window.showToast(message, type);
+        }
+
+        function updateCacheStatus(statusClass, message) {
+            cacheStatusEl.textContent = message;
+            cacheStatusEl.className = 'cache-status ' + (statusClass || '');
         }
 
         function escapeHtml(str) {
@@ -532,7 +584,7 @@
             roleBadge.innerHTML = '<i class="fas fa-user-shield"></i> ' + label;
 
             if (isAdminView) {
-                adminStaffSelector.style.display = 'flex';
+                adminStaffSelector.style.display = 'block';
             } else {
                 adminStaffSelector.style.display = 'none';
             }
@@ -584,6 +636,10 @@
 
         function loadTransfers() {
             clearTimeout(transfersLoadingTimer);
+            updateCacheStatus(
+                navigator.onLine ? '' : 'offline',
+                navigator.onLine ? 'Loading Firestore cache...' : 'Offline - loading Firestore cache...'
+            );
             if (!hasLoadedTransfers) {
                 loadingState.style.display = 'block';
                 historyTable.style.display = 'none';
@@ -613,6 +669,12 @@
                     .limit(500)
                     .onSnapshot({ includeMetadataChanges: true }, snapshot => {
                         const fromCache = !!(snapshot.metadata && snapshot.metadata.fromCache);
+                        updateCacheStatus(
+                            fromCache ? 'offline' : 'online',
+                            fromCache
+                                ? (navigator.onLine ? 'Firestore cache - syncing' : 'Offline - showing Firestore cache')
+                                : 'Live - synced'
+                        );
                         if (fromCache && snapshot.empty && navigator.onLine) {
                             return;
                         }
@@ -637,6 +699,9 @@
                         errorState.style.display = 'none';
                     }, error => {
                     console.error('[TransferHistory] listener:', error);
+                        updateCacheStatus('offline', navigator.onLine
+                            ? 'Sync unavailable - showing Firestore cache'
+                            : 'Offline - showing Firestore cache');
                     clearTimeout(transfersLoadingTimer);
                     loadingState.style.display = 'none';
                     if (!hasLoadedTransfers) {
@@ -646,6 +711,9 @@
                 });
             } catch (error) {
                 console.warn('[TransferHistory] Could not start transfer listener:', error.message);
+                updateCacheStatus('offline', navigator.onLine
+                    ? 'Sync unavailable - showing Firestore cache'
+                    : 'Offline - showing Firestore cache');
                 clearTimeout(transfersLoadingTimer);
                 loadingState.style.display = 'none';
                 if (!hasLoadedTransfers) {
@@ -719,9 +787,9 @@
             let totalSent = 0;
             let totalProducts = 0;
 
-            allTransfers.forEach(t => {
-                const isReceived = targetUserId ? (t.transferredTo === targetUserId) : true;
-                const isSent = targetUserId ? (t.userId === targetUserId) : true;
+            filteredTransfers.forEach(t => {
+                const isReceived = targetUserId ? t.transferredTo === targetUserId : activeTab !== 'sent';
+                const isSent = targetUserId ? t.userId === targetUserId : activeTab !== 'received';
                 
                 if (activeTab === 'all') {
                     if (isReceived || isSent) {
@@ -742,7 +810,7 @@
                 }
             });
 
-            document.getElementById('statTotalTransfers').textContent = allTransfers.length;
+            document.getElementById('statTotalTransfers').textContent = filteredTransfers.length;
             document.getElementById('statReceived').textContent = totalReceived;
             document.getElementById('statSent').textContent = totalSent;
             document.getElementById('statProducts').textContent = totalProducts;
@@ -792,7 +860,7 @@
 
             historyTable.style.display = 'table';
             emptyState.style.display = 'none';
-            paginationContainer.style.display = 'flex';
+            paginationContainer.style.display = 'grid';
 
             const start = (currentPage - 1) * pageSize;
             const pageData = filteredTransfers.slice(start, start + pageSize);
@@ -825,8 +893,6 @@
                 for (let [pid, b] of Object.entries(balances)) {
                     productsDetailHtml += `<tr>
                         <td><strong>${escapeHtml(b.productName)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(b.network)}</small></td>
-                        <td>${b.in}</td>
-                        <td>${b.out}</td>
                         <td><strong>${b.balance}</strong></td>
                     </tr>`;
                 }
@@ -853,7 +919,7 @@
                 detailRow.innerHTML = `
                     <td colspan="7" style="padding: 0;">
                         <table class="detail-table">
-                            <thead><tr><th>Product</th><th>IN</th><th>OUT</th><th>Balance Transferred</th></tr></thead>
+                            <thead><tr><th>Product</th><th>Balance Transferred</th></tr></thead>
                             <tbody>${productsDetailHtml}</tbody>
                         </table>
                     </td>
@@ -979,12 +1045,14 @@
                 if (transfersListener) { try { transfersListener(); } catch (e) {} }
             });
             window.addEventListener('online', () => {
+                updateCacheStatus('offline', 'Back online - syncing...');
                 if (!currentUser || !isPageReady) return;
                 syncAccessFromServer(currentUser);
                 if (isAdminView) loadStaffList();
                 loadTransfers();
             });
             window.addEventListener('offline', () => {
+                updateCacheStatus('offline', 'Offline - showing Firestore cache');
                 if (hasLoadedTransfers) {
                     loadingState.style.display = 'none';
                     errorState.style.display = 'none';
