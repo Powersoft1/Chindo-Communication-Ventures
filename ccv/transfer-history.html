@@ -14,6 +14,13 @@
         .page-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
         .page-header-flex h1 { display: flex; align-items: center; gap: 12px; font-size: 1.55rem; color: var(--primary); font-weight: 700; margin: 0; flex-wrap: wrap; }
         .page-header-flex h1 i { background: rgba(220, 38, 38, 0.12); padding: 12px; border-radius: 50%; font-size: 1.4rem; }
+        .transfer-header-actions { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+        .data-mode-select { min-width: 88px; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); font: inherit; font-weight: 700; }
+        .transfer-header-actions .filter-group { min-width: 118px; }
+        .transfer-header-actions .filter-group label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+        .transfer-header-actions .filter-control { min-width: 0; }
+        .transfer-header-actions #syncBtn { white-space: nowrap; }
+        .transfer-header-actions #syncBtn:disabled { opacity: .65; cursor: wait; }
         .badge-admin { font-size: 0.72rem; background: rgba(220, 38, 38, 0.12); color: var(--primary); padding: 5px 12px; border-radius: 60px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; }
         .cache-status { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
         .cache-status.online { color: var(--success); }
@@ -55,6 +62,7 @@
         .advanced-filter-field { min-width: 0; }
         .advanced-filter-field label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: .7rem; font-weight: 700; }
         .advanced-filter-field .filter-control { padding: 8px 9px; font-size: .8rem; }
+        .range-filter-dates { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
         /* Table */
         .history-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
@@ -111,6 +119,12 @@
             .container { padding: 0; }
             .page-header-flex { flex-direction: column; align-items: flex-start; }
             .page-header-flex h1 { font-size: 1.2rem; }
+            .transfer-header-actions { display: grid; grid-template-columns: minmax(54px, .72fr) minmax(72px, .95fr) minmax(88px, 1.15fr) auto; align-items: end; width: 100%; gap: 5px; }
+            .transfer-header-actions > .data-mode-select { width: 100%; min-width: 0; padding: 8px 5px; font-size: .76rem; }
+            .transfer-header-actions .filter-group { min-width: 0; }
+            .transfer-header-actions .filter-group label { font-size: .57rem; letter-spacing: 0; white-space: nowrap; }
+            .transfer-header-actions .filter-control { padding: 8px 5px; font-size: .7rem; }
+            .transfer-header-actions #syncBtn { padding: 8px 7px; font-size: .76rem; }
             .stats-row { grid-template-columns: repeat(2, 1fr); }
             .filters-section { padding: 12px; }
             .filter-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -163,6 +177,27 @@
                             Transfer History
                             <span class="badge-admin" id="role-badge"><i class="fas fa-user-tie"></i> Sales Manager</span>
                         </h1>
+                        <div class="transfer-header-actions">
+                            <select id="dataMode" class="data-mode-select" aria-label="Transfer history data mode">
+                                <option value="live" selected>Live</option>
+                                <option value="cached">Cached</option>
+                            </select>
+                            <div class="filter-group">
+                                <label for="datePreset">Date</label>
+                                <select id="datePreset" class="filter-control">
+                                    <option value="today">Today</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="custom">Custom date</option>
+                                </select>
+                            </div>
+                            <div class="filter-group" id="customDateGroup" style="display:none;">
+                                <label for="customDate">Custom date</label>
+                                <input type="date" id="customDate" class="filter-control">
+                            </div>
+                            <button id="syncBtn" class="btn btn-primary" type="button">
+                                <i id="syncIcon" class="fas fa-sync-alt"></i> Sync
+                            </button>
+                        </div>
                     </div>
 
                     <div class="cache-status" id="cache-status">Initializing...</div>
@@ -187,13 +222,30 @@
                         <details class="advanced-filters">
                             <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
                             <div class="advanced-filter-grid">
-                                <div class="advanced-filter-field">
-                                    <label for="dateFrom">From date</label>
-                                    <input type="date" id="dateFrom" class="filter-control">
+                                <div class="advanced-filter-field" id="cachedDateRangeField" style="display:none;">
+                                    <label for="dateRangePreset">Cached date range</label>
+                                    <select id="dateRangePreset" class="filter-control">
+                                        <option value="all">All dates</option>
+                                        <option value="today">Today</option>
+                                        <option value="yesterday">Yesterday</option>
+                                        <option value="this-week">This week</option>
+                                        <option value="last-week">Last week</option>
+                                        <option value="this-month">This month</option>
+                                        <option value="last-month">Last month</option>
+                                        <option value="this-year">This year</option>
+                                        <option value="last-year">Last year</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
                                 </div>
-                                <div class="advanced-filter-field">
-                                    <label for="dateTo">To date</label>
-                                    <input type="date" id="dateTo" class="filter-control">
+                                <div class="advanced-filter-field range-filter-dates" id="customDateRangeFields" style="display:none;">
+                                    <div>
+                                        <label for="dateRangeStart">From</label>
+                                        <input type="date" id="dateRangeStart" class="filter-control">
+                                    </div>
+                                    <div>
+                                        <label for="dateRangeEnd">To</label>
+                                        <input type="date" id="dateRangeEnd" class="filter-control">
+                                    </div>
                                 </div>
                                 <div class="advanced-filter-field" id="adminStaffSelector" style="display:none;">
                                     <label for="viewStaffSelect"><i class="fas fa-user-shield"></i> Transfers for</label>
@@ -308,6 +360,8 @@
         let transfersLoadingTimer = null;
         let initLoadingTimer = null;
         let isPageReady = false;
+        let transferRequestVersion = 0;
+        let isSyncingTransfers = false;
 
         const initLoading = document.getElementById('ts-init-loading');
         const gateEl      = document.getElementById('ts-gate');
@@ -331,8 +385,17 @@
         const nextPageBtn = document.getElementById('nextPage');
         const lastPageBtn = document.getElementById('lastPage');
         const pageInfo = document.getElementById('pageInfo');
-        const dateFrom = document.getElementById('dateFrom');
-        const dateTo = document.getElementById('dateTo');
+        const dataMode = document.getElementById('dataMode');
+        const datePreset = document.getElementById('datePreset');
+        const customDate = document.getElementById('customDate');
+        const customDateGroup = document.getElementById('customDateGroup');
+        const dateRangePreset = document.getElementById('dateRangePreset');
+        const cachedDateRangeField = document.getElementById('cachedDateRangeField');
+        const customDateRangeFields = document.getElementById('customDateRangeFields');
+        const dateRangeStart = document.getElementById('dateRangeStart');
+        const dateRangeEnd = document.getElementById('dateRangeEnd');
+        const syncBtn = document.getElementById('syncBtn');
+        const syncIcon = document.getElementById('syncIcon');
         const searchInput = document.getElementById('searchInput');
         const cacheStatusEl = document.getElementById('cache-status');
         const adminStaffSelector = document.getElementById('adminStaffSelector');
@@ -416,6 +479,178 @@
             if (typeof value.toDate === 'function') return value.toDate();
             const date = new Date(value);
             return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function localDateKey(date) {
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0');
+        }
+
+        function getSelectedTransferDateKey() {
+            const date = new Date();
+            if (datePreset.value === 'yesterday') date.setDate(date.getDate() - 1);
+            return datePreset.value === 'custom' ? customDate.value : localDateKey(date);
+        }
+
+        function getTransferDayBounds(dateKey) {
+            if (!dateKey) return null;
+            const [year, month, day] = dateKey.split('-').map(Number);
+            const start = new Date(year, month - 1, day);
+            if (!Number.isFinite(start.getTime()) || localDateKey(start) !== dateKey) return null;
+            return { start: start, end: new Date(year, month - 1, day + 1) };
+        }
+
+        function getCachedTransferDateRange() {
+            const preset = dateRangePreset.value;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (preset === 'all') return { start: null, end: null };
+            if (preset === 'today') return { start: today, end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) };
+            if (preset === 'yesterday') return {
+                start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1),
+                end: today
+            };
+            if (preset === 'this-week' || preset === 'last-week') {
+                const start = new Date(today);
+                start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+                if (preset === 'last-week') start.setDate(start.getDate() - 7);
+                const end = new Date(start);
+                end.setDate(end.getDate() + 7);
+                return { start: start, end: end };
+            }
+            if (preset === 'this-month') return {
+                start: new Date(today.getFullYear(), today.getMonth(), 1),
+                end: new Date(today.getFullYear(), today.getMonth() + 1, 1)
+            };
+            if (preset === 'last-month') return {
+                start: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+                end: new Date(today.getFullYear(), today.getMonth(), 1)
+            };
+            if (preset === 'this-year') return {
+                start: new Date(today.getFullYear(), 0, 1),
+                end: new Date(today.getFullYear() + 1, 0, 1)
+            };
+            if (preset === 'last-year') return {
+                start: new Date(today.getFullYear() - 1, 0, 1),
+                end: new Date(today.getFullYear(), 0, 1)
+            };
+            if (preset === 'custom') {
+                if (!dateRangeStart.value || !dateRangeEnd.value) return false;
+                const start = new Date(dateRangeStart.value + 'T00:00:00');
+                const endDate = new Date(dateRangeEnd.value + 'T00:00:00');
+                if (!Number.isFinite(start.getTime()) || !Number.isFinite(endDate.getTime()) || start > endDate) {
+                    return false;
+                }
+                return {
+                    start: start,
+                    end: new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() + 1)
+                };
+            }
+            return null;
+        }
+
+        function updateTransferDateVisibility() {
+            const cachedMode = dataMode.value === 'cached';
+            datePreset.disabled = cachedMode;
+            customDate.disabled = cachedMode;
+            customDateGroup.style.display = datePreset.value === 'custom' ? '' : 'none';
+            cachedDateRangeField.style.display = cachedMode ? '' : 'none';
+            customDateRangeFields.style.display =
+                cachedMode && dateRangePreset.value === 'custom' ? 'grid' : 'none';
+        }
+
+        function getTransferCachePrefix() {
+            return 'transfer_history_daily_cache_v1_' + currentUser.uid + '_';
+        }
+
+        function readTransferCache(dateKey) {
+            try {
+                const cached = JSON.parse(localStorage.getItem(getTransferCachePrefix() + dateKey) || '{}');
+                return (Array.isArray(cached.records) ? cached.records : [])
+                    .filter(record => record && record.id)
+                    .map(record => Object.assign({}, record, { _cacheStatus: 'cached' }));
+            } catch (error) {
+                console.warn('[TransferHistory] Could not read transfer cache:', error.message || error);
+                return [];
+            }
+        }
+
+        function writeTransferCache(dateKey, records) {
+            try {
+                const cachedRecords = records.map(record => {
+                    const copy = Object.assign({}, record);
+                    const transferredAt = timestampToDate(copy.transferredAt);
+                    if (transferredAt) copy.transferredAt = transferredAt.toISOString();
+                    copy._cacheStatus = undefined;
+                    return copy;
+                });
+                localStorage.setItem(getTransferCachePrefix() + dateKey, JSON.stringify({
+                    records: cachedRecords,
+                    savedAt: new Date().toISOString()
+                }));
+            } catch (error) {
+                console.warn('[TransferHistory] Could not save transfer cache:', error.message || error);
+            }
+        }
+
+        function readAllTransferCaches() {
+            const prefix = getTransferCachePrefix();
+            const records = new Map();
+            try {
+                for (let index = 0; index < localStorage.length; index++) {
+                    const key = localStorage.key(index);
+                    if (!key || !key.startsWith(prefix)) continue;
+                    try {
+                        const cached = JSON.parse(localStorage.getItem(key) || '{}');
+                        (Array.isArray(cached.records) ? cached.records : []).forEach(record => {
+                            if (record && record.id) {
+                                records.set(record.id, Object.assign({}, record, { _cacheStatus: 'cached' }));
+                            }
+                        });
+                    } catch (error) {
+                        console.warn('[TransferHistory] Skipping invalid transfer cache:', error.message || error);
+                    }
+                }
+            } catch (error) {
+                console.warn('[TransferHistory] Could not read saved transfer history:', error.message || error);
+            }
+            return Array.from(records.values()).sort((a, b) => {
+                const dateA = timestampToDate(a.transferredAt);
+                const dateB = timestampToDate(b.transferredAt);
+                return (dateB ? dateB.getTime() : 0) - (dateA ? dateA.getTime() : 0);
+            });
+        }
+
+        function setTransferSyncing(syncing) {
+            isSyncingTransfers = syncing;
+            syncIcon.className = syncing ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt';
+            syncBtn.disabled = syncing || dataMode.value === 'cached';
+        }
+
+        function getLiveTransfersQuery(dateKey) {
+            const bounds = getTransferDayBounds(dateKey);
+            if (!bounds) return null;
+            return window.DB.getDailyReturns()
+                .where('transferredAt', '>=', bounds.start)
+                .where('transferredAt', '<', bounds.end)
+                .orderBy('transferredAt', 'desc')
+                .limit(500);
+        }
+
+        function getTransferRecords(snapshot, cacheStatus) {
+            const records = [];
+            snapshot.forEach(doc => {
+                const data = doc.data() || {};
+                if (String(data.status || '').toLowerCase() === 'transferred' || data.transferredAt) {
+                    records.push(Object.assign({ id: doc.id }, data, { _cacheStatus: cacheStatus }));
+                }
+            });
+            return records.sort((a, b) => {
+                const dateA = timestampToDate(a.transferredAt);
+                const dateB = timestampToDate(b.transferredAt);
+                return (dateB ? dateB.getTime() : 0) - (dateA ? dateA.getTime() : 0);
+            });
         }
 
         async function loadCurrentUserData(user) {
@@ -636,9 +871,44 @@
 
         function loadTransfers() {
             clearTimeout(transfersLoadingTimer);
+            const requestVersion = ++transferRequestVersion;
+            if (transfersListener) {
+                try { transfersListener(); } catch (error) {
+                    console.warn('[TransferHistory] Could not stop transfer listener:', error.message || error);
+                }
+                transfersListener = null;
+            }
+            setTransferSyncing(false);
+
+            if (dataMode.value === 'cached') {
+                loadingState.style.display = 'none';
+                errorState.style.display = 'none';
+                allTransfers = readAllTransferCaches();
+                hasLoadedTransfers = true;
+                updateCacheStatus('offline', allTransfers.length
+                    ? 'Cached - all saved transfer dates'
+                    : 'Cached - no saved transfer history');
+                applyFilters();
+                return;
+            }
+
+            const dateKey = getSelectedTransferDateKey();
+            const query = getLiveTransfersQuery(dateKey);
+            if (!query) {
+                showToast('Choose a valid transfer date.', 'warning');
+                return;
+            }
+
+            const savedTransfers = readTransferCache(dateKey);
+            if (savedTransfers.length) {
+                allTransfers = savedTransfers;
+                hasLoadedTransfers = true;
+            }
             updateCacheStatus(
-                navigator.onLine ? '' : 'offline',
-                navigator.onLine ? 'Loading Firestore cache...' : 'Offline - loading Firestore cache...'
+                savedTransfers.length || !navigator.onLine ? 'offline' : '',
+                savedTransfers.length
+                    ? (navigator.onLine ? 'Cached - syncing live data' : 'Cached - selected transfer date')
+                    : (navigator.onLine ? 'Loading live transfers...' : 'Offline - showing cached transfers')
             );
             if (!hasLoadedTransfers) {
                 loadingState.style.display = 'block';
@@ -661,36 +931,23 @@
                 applyFilters();
             }
 
-            if (transfersListener) { try { transfersListener(); } catch (e) {} transfersListener = null; }
-
             try {
-                transfersListener = window.DB.getDailyReturns()
-                    .orderBy('submittedAt', 'desc')
-                    .limit(500)
-                    .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                transfersListener = query.onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                        if (requestVersion !== transferRequestVersion || dataMode.value !== 'live') return;
                         const fromCache = !!(snapshot.metadata && snapshot.metadata.fromCache);
                         updateCacheStatus(
                             fromCache ? 'offline' : 'online',
                             fromCache
-                                ? (navigator.onLine ? 'Firestore cache - syncing' : 'Offline - showing Firestore cache')
+                                ? (navigator.onLine ? 'Cached - syncing live data' : 'Offline - showing cached transfers')
                                 : 'Live - synced'
                         );
                         if (fromCache && snapshot.empty && navigator.onLine) {
                             return;
                         }
-                        const snapshotTransfers = [];
-                        snapshot.forEach(doc => {
-                            const data = doc.data() || {};
-                            if (data.status === 'transferred' || data.transferredAt) {
-                                snapshotTransfers.push({ id: doc.id, ...data });
-                            }
-                        });
-                        allTransfers = snapshotTransfers;
-                        allTransfers.sort((a, b) => {
-                            const timeA = timestampToDate(a.transferredAt);
-                            const timeB = timestampToDate(b.transferredAt);
-                            return (timeB ? timeB.getTime() : 0) - (timeA ? timeA.getTime() : 0);
-                        });
+                        allTransfers = fromCache && snapshot.empty
+                            ? readTransferCache(dateKey)
+                            : getTransferRecords(snapshot, fromCache ? 'cached' : 'synced');
+                        if (!fromCache) writeTransferCache(dateKey, allTransfers);
 
                         hasLoadedTransfers = true;
                         clearTimeout(transfersLoadingTimer);
@@ -698,22 +955,23 @@
                         loadingState.style.display = 'none';
                         errorState.style.display = 'none';
                     }, error => {
-                    console.error('[TransferHistory] listener:', error);
+                        if (requestVersion !== transferRequestVersion) return;
+                        console.error('[TransferHistory] listener:', error);
                         updateCacheStatus('offline', navigator.onLine
-                            ? 'Sync unavailable - showing Firestore cache'
-                            : 'Offline - showing Firestore cache');
-                    clearTimeout(transfersLoadingTimer);
-                    loadingState.style.display = 'none';
-                    if (!hasLoadedTransfers) {
-                        emptyState.style.display = 'none';
-                        errorState.style.display = 'block';
-                    }
-                });
+                            ? 'Live sync unavailable - showing cached transfers'
+                            : 'Offline - showing cached transfers');
+                        clearTimeout(transfersLoadingTimer);
+                        loadingState.style.display = 'none';
+                        if (!hasLoadedTransfers) {
+                            emptyState.style.display = 'none';
+                            errorState.style.display = 'block';
+                        }
+                    });
             } catch (error) {
                 console.warn('[TransferHistory] Could not start transfer listener:', error.message);
                 updateCacheStatus('offline', navigator.onLine
-                    ? 'Sync unavailable - showing Firestore cache'
-                    : 'Offline - showing Firestore cache');
+                    ? 'Live sync unavailable - showing cached transfers'
+                    : 'Offline - showing cached transfers');
                 clearTimeout(transfersLoadingTimer);
                 loadingState.style.display = 'none';
                 if (!hasLoadedTransfers) {
@@ -723,11 +981,61 @@
             }
         }
 
+        async function syncTransfers() {
+            if (dataMode.value !== 'live' || isSyncingTransfers) return;
+            if (!navigator.onLine) {
+                updateCacheStatus('offline', 'Offline - showing cached transfers');
+                showToast('Connect to the internet to sync transfers.', 'warning');
+                return;
+            }
+
+            const dateKey = getSelectedTransferDateKey();
+            const query = getLiveTransfersQuery(dateKey);
+            if (!query) {
+                showToast('Choose a valid transfer date before syncing.', 'warning');
+                return;
+            }
+
+            const requestVersion = transferRequestVersion;
+            setTransferSyncing(true);
+            updateCacheStatus('', 'Syncing live transfers...');
+            try {
+                const snapshot = await query.get({ source: 'server' });
+                if (requestVersion !== transferRequestVersion || dataMode.value !== 'live' ||
+                    dateKey !== getSelectedTransferDateKey()) return;
+                allTransfers = getTransferRecords(snapshot, 'synced');
+                writeTransferCache(dateKey, allTransfers);
+                hasLoadedTransfers = true;
+                applyFilters();
+                updateCacheStatus('online', 'Live - synced');
+            } catch (error) {
+                if (requestVersion !== transferRequestVersion) return;
+                console.error('[TransferHistory] Manual sync failed:', error);
+                updateCacheStatus('offline', 'Sync unavailable - showing saved transfers');
+                showToast('Could not sync transfer history. Showing saved transfers where available.', 'warning');
+            } finally {
+                setTransferSyncing(false);
+            }
+        }
+
         function applyFilters() {
             errorState.style.display = 'none';
-            const fromDateVal = dateFrom.value ? new Date(dateFrom.value) : null;
-            const toDateVal = dateTo.value ? new Date(dateTo.value) : null;
-            if (toDateVal) toDateVal.setHours(23, 59, 59, 999);
+            const dateRange = dataMode.value === 'cached'
+                ? getCachedTransferDateRange()
+                : getTransferDayBounds(getSelectedTransferDateKey());
+            if (!dateRange) {
+                const message = dateRange === false
+                    ? 'Choose a valid cached date range with both dates set and the start date before the end date.'
+                    : 'Choose a valid transfer date.';
+                filteredTransfers = [];
+                currentPage = 1;
+                expandedRowId = null;
+                updateStats();
+                renderTable();
+                emptyStateMsg.textContent = message;
+                showToast(message, 'warning');
+                return;
+            }
             const searchTerm = searchInput.value.toLowerCase().trim();
 
             filteredTransfers = allTransfers.filter(transfer => {
@@ -747,12 +1055,11 @@
                     if (activeTab === 'sent' && !transfer.userId) return false;
                 }
 
-                // Date filter
-                if (fromDateVal || toDateVal) {
+                if (dateRange && (dateRange.start || dateRange.end)) {
                     const transferDate = timestampToDate(transfer.transferredAt);
-                    if (!transferDate) return false;
-                    if (fromDateVal && transferDate < fromDateVal) return false;
-                    if (toDateVal && transferDate > toDateVal) return false;
+                    if (!transferDate ||
+                        (dateRange.start && transferDate < dateRange.start) ||
+                        (dateRange.end && transferDate >= dateRange.end)) return false;
                 }
 
                 // Search filter
@@ -935,10 +1242,14 @@
         }
 
         function resetFilters() {
-            dateFrom.value = '';
-            dateTo.value = '';
+            datePreset.value = 'today';
+            customDate.value = localDateKey(new Date());
+            dateRangePreset.value = 'all';
+            dateRangeStart.value = '';
+            dateRangeEnd.value = '';
             searchInput.value = '';
-            applyFilters();
+            updateTransferDateVisibility();
+            loadTransfers();
         }
 
         // ============================================================
@@ -1028,6 +1339,48 @@
                 document.getElementById('applyFilters').addEventListener('click', () => { currentPage = 1; expandedRowId = null; applyFilters(); });
                 document.getElementById('resetFilters').addEventListener('click', resetFilters);
                 searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') { currentPage = 1; expandedRowId = null; applyFilters(); } });
+                syncBtn.addEventListener('click', syncTransfers);
+
+                dataMode.addEventListener('change', () => {
+                    updateTransferDateVisibility();
+                    currentPage = 1;
+                    expandedRowId = null;
+                    loadTransfers();
+                });
+                datePreset.addEventListener('change', () => {
+                    updateTransferDateVisibility();
+                    currentPage = 1;
+                    expandedRowId = null;
+                    loadTransfers();
+                });
+                customDate.addEventListener('change', () => {
+                    if (dataMode.value !== 'live' || datePreset.value !== 'custom') return;
+                    currentPage = 1;
+                    expandedRowId = null;
+                    loadTransfers();
+                });
+                dateRangePreset.addEventListener('change', () => {
+                    updateTransferDateVisibility();
+                    if (dateRangePreset.value === 'custom') {
+                        applyFilters();
+                        return;
+                    }
+                    if (dataMode.value === 'cached') {
+                        currentPage = 1;
+                        expandedRowId = null;
+                        loadTransfers();
+                    }
+                });
+                [dateRangeStart, dateRangeEnd].forEach(input => input.addEventListener('change', () => {
+                    if (dataMode.value !== 'cached' || dateRangePreset.value !== 'custom') return;
+                    if (getCachedTransferDateRange() === false) {
+                        applyFilters();
+                        return;
+                    }
+                    currentPage = 1;
+                    expandedRowId = null;
+                    loadTransfers();
+                }));
                 
                 pageSizeSelect.addEventListener('change', (e) => { pageSize = parseInt(e.target.value); currentPage = 1; expandedRowId = null; renderTable(); });
                 firstPageBtn.addEventListener('click', () => { currentPage = 1; expandedRowId = null; renderTable(); });
@@ -1040,6 +1393,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            customDate.value = localDateKey(new Date());
+            updateTransferDateVisibility();
             initApp();
             window.addEventListener('beforeunload', () => {
                 if (transfersListener) { try { transfersListener(); } catch (e) {} }
@@ -1052,7 +1407,7 @@
                 loadTransfers();
             });
             window.addEventListener('offline', () => {
-                updateCacheStatus('offline', 'Offline - showing Firestore cache');
+                updateCacheStatus('offline', 'Offline - showing cached transfers');
                 if (hasLoadedTransfers) {
                     loadingState.style.display = 'none';
                     errorState.style.display = 'none';
