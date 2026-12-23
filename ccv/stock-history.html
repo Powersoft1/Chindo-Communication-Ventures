@@ -13,6 +13,13 @@
         .page-title { margin: 20px 0; color: var(--text-color); display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
         .page-title h1 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; color: var(--primary); font-weight: 700; margin: 0; }
         .page-title h1 i { background: rgba(220, 38, 38, 0.12); padding: 12px; border-radius: 50%; font-size: 1.4rem; }
+        .stock-header-actions { display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+        .stock-header-actions > .data-mode-select { flex: 0 0 92px; min-width: 0; }
+        .stock-header-actions .filter-group { flex: 0 0 112px; width: 112px; min-width: 0; }
+        .stock-header-actions .filter-group.custom-date-group { flex-basis: 132px; width: 132px; }
+        .stock-header-actions .filter-group label { margin-bottom: 4px; font-size: .64rem; }
+        .stock-header-actions .filter-control { padding: 8px 7px; font-size: .78rem; }
+        .stock-header-actions #syncBtn { flex: 0 0 auto; padding: 8px 10px; white-space: nowrap; }
 
         .stat-number { font-size: 1.5rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
         .stat-label { color: var(--text-muted); font-size: 0.78rem; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
@@ -24,29 +31,40 @@
 
         /* Filters */
         .filters-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
-        .filter-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; align-items: flex-end; }
-        .filter-row:last-child { margin-bottom: 0; }
-        .filter-group { flex: 1; min-width: 160px; }
+        .filter-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+        .filter-group { min-width: 0; }
         .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .filter-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 14px; background: var(--input-bg); color: var(--text-color); box-sizing: border-box; font-family: inherit; }
         .filter-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
-        .advanced-filters { border-top: 1px solid var(--border-color); padding-top: 10px; }
-        .advanced-filters summary { cursor: pointer; color: var(--text-color); font-weight: 700; font-size: .84rem; }
-        .advanced-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding-top: 12px; }
+        .filter-group.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+        .filter-group.buttons .btn { flex: 0 0 auto; }
+        .advanced-filters { border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 12px; }
+        .advanced-filters summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-color); font-weight: 700; font-size: .84rem; list-style: none; }
+        .advanced-filters summary::-webkit-details-marker { display: none; }
+        .advanced-filters summary::after { content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-left: auto; font-size: 1.1rem; transition: transform .18s ease; }
+        .advanced-filters[open] summary::after { transform: rotate(90deg); }
+        .advanced-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding-top: 12px; }
         .advanced-filter-field label { display: block; margin-bottom: 5px; font-size: .7rem; font-weight: 700; color: var(--text-muted); }
         .advanced-filter-field select, .advanced-filter-field input { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: #000; box-sizing: border-box; }
         .range-filter { display: flex; gap: 6px; }
         .range-filter input { min-width: 0; }
+        .range-filter-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: end; }
+        .date-range-hint { margin: 6px 0 0; color: var(--text-muted); font-size: .68rem; line-height: 1.35; }
         .data-mode-select { padding: 9px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: #000; color-scheme: light; }
         .badge-cache-data { display: inline-block; padding: 3px 8px; border-radius: 12px; background: rgba(107,114,128,.16); color: #4b5563; font-size: .68rem; font-weight: 700; text-transform: uppercase; }
         .badge-live-data { display: inline-block; padding: 3px 8px; border-radius: 12px; background: rgba(46,204,113,.15); color: #15803d; font-size: .68rem; font-weight: 700; text-transform: uppercase; }
 
         /* Table */
-        .history-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px 20px 86px; box-shadow: var(--shadow); max-height: calc(100vh - 24px); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border-color); }
-        .history-table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        .history-container { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .history-table-scroll { width: 100%; max-height: min(65vh, 620px); overflow: auto; overscroll-behavior: contain; }
+        .history-table { width: 100%; border-collapse: collapse; min-width: 820px; }
         .history-table th, .history-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-color); }
-        .history-table th { background: var(--table-header-bg); color: var(--text-color); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; position: sticky; top: 0; z-index: 5; white-space: nowrap; }
+        .history-table th { position: sticky; top: 0; z-index: 5; background: var(--table-header-bg); color: var(--primary); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
         .history-table tr:hover { background: var(--table-hover-bg); }
+        .history-people-cell { min-width: 150px; }
+        .history-people-cell .user-cell { gap: 7px; margin: 3px 0; }
+        .history-people-cell .user-avatar { width: 28px; height: 28px; font-size: .62rem; }
+        .history-people-cell .user-name { max-width: 145px; font-size: .78rem; }
 
         .history-table th.reason-col, .history-table td.reason-col { min-width: 260px; max-width: 400px; white-space: normal; word-break: break-word; overflow-wrap: break-word; line-height: 1.4; font-size: 0.82rem; }
 
@@ -168,20 +186,16 @@
         .loading-spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .pagination-container { position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000; box-sizing: border-box; width: min(calc(100vw - 32px), 1460px); display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--card-bg); box-shadow: 0 6px 24px rgba(15, 23, 42, .2); flex-wrap: wrap; gap: 8px; }
+        .pagination-container { position: static; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--border-color); border-radius: 0; background: transparent; box-shadow: none; gap: 8px; }
         .pagination-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .pagination-container .pagination-controls { grid-column: 1; justify-self: start; }
         .pagination-btn { padding: 8px 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-size: 0.85rem; width: auto !important; min-height: unset !important; }
         .pagination-btn:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); }
         .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .pagination-info { font-size: 0.85rem; color: var(--text-muted); }
-        .page-size-selector { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
-        .page-size-selector select { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text-color); }
-        .history-scroll-proxy { position: relative; flex: 0 0 100%; box-sizing: border-box; width: 100%; height: 16px; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg); scrollbar-color: var(--text-muted) var(--bg-color); }
-        .history-scroll-proxy::-webkit-scrollbar { height: 10px; }
-        .history-scroll-proxy::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--text-muted); }
-        .history-scroll-proxy::-webkit-scrollbar-track { background: var(--bg-color); }
-        .history-scroll-proxy > div { height: 1px; }
-
+        .page-info, .pagination-info { font-size: 0.85rem; color: var(--text-muted); }
+        .pagination-container .page-size-selector { grid-column: 2; justify-self: center; }
+        .page-size-selector { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; }
+        .page-size-selector select { width: 54px !important; min-width: 0; padding: 4px 5px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #fff; color: #000; }
         .cache-status { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
         .cache-status.online { color: var(--success); }
         .cache-status.offline { color: var(--danger); }
@@ -197,18 +211,31 @@
         @media (max-width: 768px) {
             .page-wrapper { padding: 0 10px; }
             .container { padding: 15px; }
-            .filter-row { flex-direction: column; align-items: stretch; }
-            .filter-group { width: 100%; }
-            .history-table { font-size: 0.82rem; min-width: 760px; }
-            .history-table th, .history-table td { padding: 8px 9px; }
-            .history-container { max-height: calc(100vh - 16px); padding: 12px 12px 122px; }
-            .pagination-container { width: min(calc(100vw - 40px), 460px); flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; }
-            .history-scroll-proxy { width: 100%; flex-basis: 16px; }
+            .page-title { flex-direction: column; align-items: flex-start; }
+            .page-title h1 { font-size: 1.2rem; }
+            .stock-header-actions { display: grid; grid-template-columns: minmax(54px, .72fr) minmax(72px, .95fr) minmax(88px, 1.15fr) auto; align-items: end; width: 100%; gap: 5px; }
+            .stock-header-actions > .data-mode-select { width: 100%; flex: initial; min-width: 0; padding: 8px 5px; font-size: .76rem; }
+            .stock-header-actions .filter-group { width: auto; min-width: 0; flex: initial; }
+            .stock-header-actions .filter-group.custom-date-group { width: auto; min-width: 0; flex: initial; }
+            .stock-header-actions .filter-group label { font-size: .57rem; letter-spacing: 0; white-space: nowrap; }
+            .stock-header-actions .filter-control { min-width: 0; padding: 8px 5px; font-size: .7rem; }
+            .stock-header-actions #syncBtn { padding: 8px 7px; font-size: .76rem; }
+            .filter-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-toolbar > .filter-group:first-child { grid-column: 1 / -1; }
+            .filter-group.buttons { grid-column: 1 / -1; }
+            .filter-group.buttons .btn { flex: 1 1 0; }
+            .advanced-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stock-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .history-table { min-width: 760px; }
+            .history-container { padding: 12px; }
+            .history-table-scroll { max-height: 60vh; }
+            .pagination-container { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 7px; padding-top: 8px; }
             .page-size-selector, .pagination-controls { justify-content: center; width: 100%; }
-            .pagination-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
-            .pagination-info { text-align: center; line-height: 1.25; overflow-wrap: anywhere; font-size: .75rem; }
-            .pagination-btn { padding: 6px; font-size: .78rem; }
-            .page-size-selector select { padding: 4px 7px; }
+            .pagination-container .pagination-controls { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) 32px 32px; justify-self: stretch; gap: 5px; width: 100%; }
+            .page-info, .pagination-info { text-align: center; line-height: 1.25; overflow-wrap: anywhere; font-size: .72rem; }
+            .pagination-btn { padding: 6px; font-size: .75rem; }
+            .pagination-container .page-size-selector { grid-column: 1; grid-row: 2; justify-self: center; font-size: .78rem; }
+            .page-size-selector select { width: 48px !important; padding: 3px 4px; }
             .sh-details-body { padding: 14px; }
             .stock-details-hero { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 12px; }
             .stock-details-product-image { width: 54px; height: 54px; }
@@ -216,11 +243,10 @@
             .stock-details-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .stock-details-people { grid-template-columns: 1fr; }
             .sh-details-footer { padding: 0 14px 14px; }
-            .page-title { flex-direction: column; align-items: flex-start; }
         }
         @media (max-width: 380px) {
-            .pagination-controls { grid-template-columns: 1fr 1fr; }
-            .pagination-info { grid-column: 1 / -1; grid-row: 1; }
+            .pagination-container .pagination-controls { grid-template-columns: 28px 28px minmax(0, 1fr) 28px 28px; gap: 3px; }
+            .pagination-controls .pagination-btn { min-width: 0; padding: 5px 2px; }
             .sh-details-body { grid-template-columns: 1fr; }
             .sh-detail-item.wide { grid-column: auto; }
         }
@@ -252,75 +278,96 @@
                 <div class="container">
                     <div class="page-title">
                         <h1><i class="fas fa-history"></i> Stock History &amp; Audit Log</h1>
-                        <div>
+                        <div class="stock-header-actions">
                             <select id="dataMode" class="data-mode-select" aria-label="Stock history data mode">
                                 <option value="live" selected>Live</option>
                                 <option value="cached">Cached</option>
                             </select>
-                            <button id="syncBtn" class="btn btn-primary" type="button"><i id="syncIcon" class="fas fa-sync-alt"></i> Sync</button>
-                        </div>
-                    </div>
-
-                    <div class="cache-status" id="cache-status">Initializing...</div>
-                    <div class="filters-section">
-                        <div class="filter-row">
                             <div class="filter-group">
-                                <label for="datePreset">Transaction Date</label>
+                                <label for="datePreset">date</label>
                                 <select id="datePreset" class="filter-control">
                                     <option value="today">Today</option>
                                     <option value="yesterday">Yesterday</option>
                                     <option value="custom">Custom date</option>
                                 </select>
                             </div>
-                            <div class="filter-group" id="customDateGroup" style="display:none;">
-                                <label for="customDate">Custom Date</label>
+                            <div class="filter-group custom-date-group" id="customDateGroup" style="display:none;">
+                                <label for="customDate">Custom date</label>
                                 <input type="date" id="customDate" class="filter-control">
                             </div>
-                            <div class="filter-group">
-                                <label>Action Type</label>
-                                <select id="actionFilter" class="filter-control">
-                                    <option value="all">All Actions</option>
-                                    <option value="ADD_STOCK">Stock Addition</option>
-                                    <option value="DEDUCT_STOCK">Stock Deduction</option>
-                                </select>
-                            </div>
-                            <div class="filter-group">
-                                <label>Source</label>
-                                <select id="sourceFilter" class="filter-control">
-                                    <option value="all">All Sources</option>
-                                    <option value="stock_management">Stock Management</option>
-                                    <option value="allocation">Sales Allocation</option>
-                                    <option value="admin_sale">Admin Sale</option>
-                                </select>
-                            </div>
-                            <div class="filter-group">
-                                <label>Status</label>
-                                <select id="statusFilter" class="filter-control">
-                                    <option value="all">All Statuses</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="cancelled">Cancelled</option>
-                                </select>
-                            </div>
-                            <div class="filter-group">
-                                <label>Search</label>
-                                <input type="text" id="searchFilter" class="filter-control" placeholder="Product, supplier, manager, sales manager...">
-                            </div>
+                            <button id="syncBtn" class="btn btn-primary" type="button"><i id="syncIcon" class="fas fa-sync-alt"></i> Sync</button>
                         </div>
-                        <div class="filter-row">
-                            <button id="applyFilters" class="btn btn-primary"><i class="fas fa-filter"></i> Apply Filters</button>
-                            <button id="resetFilters" class="btn btn-secondary"><i class="fas fa-redo"></i> Reset Filters</button>
-                            <button id="exportBtn" class="btn btn-success"><i class="fas fa-file-export"></i> Export CSV</button>
+                    </div>
+
+                    <div class="cache-status" id="cache-status">Initializing...</div>
+                    <div class="filters-section">
+                        <div class="filter-toolbar">
+                            <div class="filter-group">
+                                <label for="searchFilter">Search</label>
+                                <input type="search" id="searchFilter" class="filter-control" placeholder="Product, supplier, manager, sales manager...">
+                            </div>
+                            <div class="filter-group buttons">
+                                <button id="applyFilters" class="btn btn-primary"><i class="fas fa-filter"></i> Apply</button>
+                                <button id="resetFilters" class="btn btn-secondary"><i class="fas fa-redo"></i> Reset</button>
+                            </div>
                         </div>
                         <details class="advanced-filters">
                             <summary><i class="fas fa-filter" aria-hidden="true"></i> More filters</summary>
                             <div class="advanced-filter-grid">
+                                <div class="advanced-filter-field">
+                                    <label for="actionFilter">Action type</label>
+                                    <select id="actionFilter" class="filter-control">
+                                        <option value="all">All actions</option>
+                                        <option value="ADD_STOCK">Stock addition</option>
+                                        <option value="DEDUCT_STOCK">Stock deduction</option>
+                                    </select>
+                                </div>
+                                <div class="advanced-filter-field">
+                                    <label for="sourceFilter">Source</label>
+                                    <select id="sourceFilter" class="filter-control">
+                                        <option value="all">All sources</option>
+                                        <option value="stock_management">Stock management</option>
+                                        <option value="allocation">Sales allocation</option>
+                                        <option value="admin_sale">Admin sale</option>
+                                    </select>
+                                </div>
+                                <div class="advanced-filter-field">
+                                    <label for="statusFilter">Status</label>
+                                    <select id="statusFilter" class="filter-control">
+                                        <option value="all">All statuses</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                                
                                 <div class="advanced-filter-field"><label for="sellerFilter">Sales Manager</label><select id="sellerFilter"><option value="">All sales managers</option></select></div>
                                 <div class="advanced-filter-field"><label for="supplierFilter">Supplier</label><select id="supplierFilter"><option value="">All suppliers</option></select></div>
                                 <div class="advanced-filter-field"><label for="networkFilter">Network</label><select id="networkFilter"><option value="">All networks</option></select></div>
                                 <div class="advanced-filter-field"><label for="productFilterAdvanced">Product</label><select id="productFilterAdvanced"><option value="">All products</option></select></div>
                                 <div class="advanced-filter-field"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="">All categories</option></select></div>
                                 <div class="advanced-filter-field"><label for="labelFilter">Label</label><select id="labelFilter"><option value="">All labels</option></select></div>
+
+                                <div class="advanced-filter-field" id="cachedDateRangeField" style="display:none;">
+                                    <label for="dateRangePreset">Cached date range</label>
+                                    <select id="dateRangePreset" class="filter-control">
+                                        <option value="all">All dates</option>
+                                        <option value="today">Today</option>
+                                        <option value="yesterday">Yesterday</option>
+                                        <option value="this-week">This week</option>
+                                        <option value="last-week">Last week</option>
+                                        <option value="this-month">This month</option>
+                                        <option value="last-month">Last month</option>
+                                        <option value="this-year">This year</option>
+                                        <option value="last-year">Last year</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
+                                </div>
+                                <div class="advanced-filter-field range-filter-dates" id="customDateRangeFields" style="display:none;">
+                                    <div><label for="dateRangeStart">From</label><input id="dateRangeStart" type="date"></div>
+                                    <div><label for="dateRangeEnd">To</label><input id="dateRangeEnd" type="date"></div>
+                                </div>
+
                                 <div class="advanced-filter-field"><label>Selling value range</label><div class="range-filter"><input id="sellingMin" type="number" min="0" step="any" placeholder="Min"><input id="sellingMax" type="number" min="0" step="any" placeholder="Max"></div></div>
                                 <div class="advanced-filter-field" id="profitFilterField"><label>Profit range</label><div class="range-filter"><input id="profitMin" type="number" step="any" placeholder="Min"><input id="profitMax" type="number" step="any" placeholder="Max"></div></div>
                                 <div class="advanced-filter-field"><label>Quantity range</label><div class="range-filter"><input id="quantityMin" type="number" min="0" step="any" placeholder="Min"><input id="quantityMax" type="number" min="0" step="any" placeholder="Max"></div></div>
@@ -340,20 +387,23 @@
                             <div class="loading-spinner"></div>
                         </div>
 
-                        <table class="history-table" id="historyTable" style="display: none;">
-                            <thead>
-                                <tr>
-                                    <th>Date &amp; Time</th>
-                                    <th>Product</th>
-                                    <th>Stock Change</th>
-                                    <th>New Stock</th>
-                                    <th>Status</th>
-                                    <th>Data</th>
-                                    <th>View</th>
-                                </tr>
-                            </thead>
-                            <tbody id="historyBody"></tbody>
-                        </table>
+                        <div class="history-table-scroll" id="historyTableScroll">
+                            <table class="history-table" id="historyTable" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>Date &amp; Time</th>
+                                        <th>Product</th>
+                                        <th>Stock Change</th>
+                                        <th>New Stock</th>
+                                        <th>Status</th>
+                                        <th>Users</th>
+                                        <th>Data</th>
+                                        <th>View</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyBody"></tbody>
+                            </table>
+                        </div>
 
                         <div id="emptyState" class="empty-state" style="display: none;">
                             <i class="fas fa-history"></i>
@@ -362,8 +412,12 @@
                         </div>
 
                         <div class="pagination-container" id="paginationContainer" style="display: none;">
-                            <div class="history-scroll-proxy" id="historyScrollProxy" role="region" tabindex="0" aria-label="Scroll table horizontally" style="display: none;">
-                                <div id="historyScrollProxyContent"></div>
+                            <div class="pagination-controls">
+                                <button class="pagination-btn" id="firstPage" type="button" disabled aria-label="First page"><i class="fas fa-angle-double-left"></i></button>
+                                <button class="pagination-btn" id="prevPage" type="button" disabled aria-label="Previous page"><i class="fas fa-angle-left"></i></button>
+                                <span class="page-info pagination-info" id="pageInfo">Page 1 of 1</span>
+                                <button class="pagination-btn" id="nextPage" type="button" disabled aria-label="Next page"><i class="fas fa-angle-right"></i></button>
+                                <button class="pagination-btn" id="lastPage" type="button" disabled aria-label="Last page"><i class="fas fa-angle-double-right"></i></button>
                             </div>
                             <div class="page-size-selector">
                                 <label for="pageSize">Show:</label>
@@ -373,11 +427,6 @@
                                     <option value="25">25</option>
                                     <option value="50">50</option>
                                 </select>
-                            </div>
-                            <div class="pagination-controls">
-                                <button class="pagination-btn" id="prevPage" disabled><i class="fas fa-angle-left"></i> Previous</button>
-                                <span class="pagination-info" id="pageInfo">Page 1</span>
-                                <button class="pagination-btn" id="nextPage" disabled>Next <i class="fas fa-angle-right"></i></button>
                             </div>
                         </div>
                     </div>
@@ -454,7 +503,6 @@
         let lastDocSnap = null;
         let historyUnsubscribe = null;
         let hasNextPage = false;
-        let isSyncingHistoryScroll = false;
         let historyLoadingTimer = null;
         let initLoadingTimer = null;
         let pageInitialized = false;
@@ -478,9 +526,6 @@
         const historyBody         = document.getElementById('historyBody');
         const loadingState        = document.getElementById('loadingState');
         const historyTable        = document.getElementById('historyTable');
-        const historyContainer    = document.querySelector('.history-container');
-        const historyScrollProxy  = document.getElementById('historyScrollProxy');
-        const historyScrollProxyContent = document.getElementById('historyScrollProxyContent');
         const emptyState          = document.getElementById('emptyState');
         const paginationContainer = document.getElementById('paginationContainer');
         const cacheStatusEl       = document.getElementById('cache-status');
@@ -493,6 +538,11 @@
         const datePreset = document.getElementById('datePreset');
         const customDate = document.getElementById('customDate');
         const customDateGroup = document.getElementById('customDateGroup');
+        const dateRangePreset = document.getElementById('dateRangePreset');
+        const cachedDateRangeField = document.getElementById('cachedDateRangeField');
+        const customDateRangeFields = document.getElementById('customDateRangeFields');
+        const dateRangeStart = document.getElementById('dateRangeStart');
+        const dateRangeEnd = document.getElementById('dateRangeEnd');
         const syncBtn = document.getElementById('syncBtn');
         const syncIcon = document.getElementById('syncIcon');
         const sellerFilter = document.getElementById('sellerFilter');
@@ -510,10 +560,11 @@
         const profitFilterField = document.getElementById('profitFilterField');
         const applyBtn     = document.getElementById('applyFilters');
         const resetBtn     = document.getElementById('resetFilters');
-        const exportBtn    = document.getElementById('exportBtn');
         const pageSizeSelect = document.getElementById('pageSize');
+        const firstPageBtn = document.getElementById('firstPage');
         const prevPageBtn  = document.getElementById('prevPage');
         const nextPageBtn  = document.getElementById('nextPage');
+        const lastPageBtn = document.getElementById('lastPage');
         const pageInfo     = document.getElementById('pageInfo');
 
         const initLoading = document.getElementById('sh-init-loading');
@@ -945,6 +996,14 @@
             return fallback || uid.substring(0, 8);
         }
 
+        function getStockPersonName(name, uid) {
+            if (name) return name;
+            if (currentUser && uid === currentUser.uid && currentAdminDoc && currentAdminDoc.fullName) {
+                return currentAdminDoc.fullName;
+            }
+            return (userMap[uid] && userMap[uid].fullName) || 'Unknown';
+        }
+
         function getUserAvatarHtml(uid, fallbackName, extraClass) {
             const u = userMap[uid] || {};
             const name = u.fullName || fallbackName || 'User';
@@ -1058,6 +1117,71 @@
             };
         }
 
+        function getStockDateRange() {
+            if (dataMode.value !== 'cached') return null;
+            const preset = dateRangePreset.value;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (preset === 'all') return { start: null, end: null };
+            if (preset === 'today') return { start: today, end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) };
+            if (preset === 'yesterday') return {
+                start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1),
+                end: today
+            };
+            if (preset === 'this-week' || preset === 'last-week') {
+                const start = new Date(today);
+                start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+                if (preset === 'last-week') start.setDate(start.getDate() - 7);
+                const end = new Date(start);
+                end.setDate(end.getDate() + 7);
+                return { start: start, end: end };
+            }
+            if (preset === 'this-month') {
+                return {
+                    start: new Date(today.getFullYear(), today.getMonth(), 1),
+                    end: new Date(today.getFullYear(), today.getMonth() + 1, 1)
+                };
+            }
+            if (preset === 'last-month') {
+                return {
+                    start: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+                    end: new Date(today.getFullYear(), today.getMonth(), 1)
+                };
+            }
+            if (preset === 'this-year') {
+                return {
+                    start: new Date(today.getFullYear(), 0, 1),
+                    end: new Date(today.getFullYear() + 1, 0, 1)
+                };
+            }
+            if (preset === 'last-year') {
+                return {
+                    start: new Date(today.getFullYear() - 1, 0, 1),
+                    end: new Date(today.getFullYear(), 0, 1)
+                };
+            }
+            if (preset === 'custom') {
+                if (!dateRangeStart.value || !dateRangeEnd.value) return false;
+                const start = new Date(dateRangeStart.value + 'T00:00:00');
+                const endDate = new Date(dateRangeEnd.value + 'T00:00:00');
+                if (!Number.isFinite(start.getTime()) || !Number.isFinite(endDate.getTime()) || start > endDate) {
+                    return false;
+                }
+                return {
+                    start: start,
+                    end: new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() + 1)
+                };
+            }
+            return null;
+        }
+
+        function updateDateRangeVisibility() {
+            const cachedMode = dataMode.value === 'cached';
+            cachedDateRangeField.style.display = cachedMode ? '' : 'none';
+            customDateRangeFields.style.display = cachedMode && dateRangePreset.value === 'custom' ? 'grid' : 'none';
+        }
+
         function getStockHistoryCachePrefix() {
             return 'stock_history_daily_cache_' + currentUser.uid + '_';
         }
@@ -1147,6 +1271,11 @@
         }
 
         function loadStockHistory(direction = 'first', forceServer = false, skipFullCache = false) {
+            const requestedDateRange = getStockDateRange();
+            if (requestedDateRange === false) {
+                showToast('Choose a valid date range with both dates set and the start date before the end date.', 'warning');
+                return;
+            }
             const requestVersion = ++stockHistoryRequestVersion;
             if (historyUnsubscribe) {
                 try { historyUnsubscribe(); } catch (error) {
@@ -1171,6 +1300,10 @@
                 loadingState.style.display = 'none';
                 updateCacheStatus('offline', 'Cached - all saved dates');
                 return;
+            }
+
+            if (requestedDateRange) {
+                return loadStockHistoryRange(requestVersion, requestedDateRange, forceServer);
             }
 
             const dateKey = getSelectedStockDateKey();
@@ -1480,14 +1613,85 @@
             );
         }
 
+        async function loadStockHistoryRange(requestVersion, dateRange, forceServer) {
+            clearTimeout(historyLoadingTimer);
+            historyLoadingTimer = null;
+            if (forceServer) setStockHistorySyncing(true);
+            loadingState.innerHTML = '<div class="loading-spinner"></div>';
+            loadingState.style.display = 'flex';
+            historyTable.style.display = 'none';
+            emptyState.style.display = 'none';
+            paginationContainer.style.display = 'none';
+
+            const missing = verifyGetters();
+            if (missing) {
+                loadingState.style.display = 'none';
+                setStockHistorySyncing(false);
+                showToast('DB not ready - ' + missing, 'error');
+                return;
+            }
+
+            try {
+                let query = window.DB.getStockMovements()
+                    .orderBy('timestamp', 'desc')
+                    .orderBy(firebase.firestore.FieldPath.documentId(), 'desc');
+                if (dateRange.start) query = query.where('timestamp', '>=', dateRange.start);
+                if (dateRange.end) query = query.where('timestamp', '<', dateRange.end);
+                if (actionFilter.value !== 'all') query = query.where('actionType', '==', actionFilter.value);
+                if (sourceFilter.value !== 'all') query = query.where('source', '==', sourceFilter.value);
+                if (statusFilter.value !== 'all') query = query.where('status', '==', statusFilter.value);
+
+                const snapshot = await query.get({ source: 'server' });
+                if (requestVersion !== stockHistoryRequestVersion) return;
+                history = snapshot.docs.map(doc => normalizeStockMovement(doc, 'synced'));
+                isDailyCacheLoaded = true;
+                isDailyCacheComplete = true;
+                totalHistoryCount = history.length;
+                hasNextPage = false;
+                firstDocSnap = null;
+                lastDocSnap = null;
+                currentPage = 1;
+                renderTable();
+                loadingState.style.display = 'none';
+                setStockHistorySyncing(false);
+                updateCacheStatus('online', 'Live - date range synced');
+            } catch (error) {
+                if (requestVersion !== stockHistoryRequestVersion) return;
+                console.error('[StockHistory] Could not load selected date range:', error);
+                history = readAllStockHistoryCaches();
+                isDailyCacheLoaded = true;
+                isDailyCacheComplete = true;
+                totalHistoryCount = history.length;
+                hasNextPage = false;
+                firstDocSnap = null;
+                lastDocSnap = null;
+                currentPage = 1;
+                renderTable();
+                loadingState.style.display = 'none';
+                setStockHistorySyncing(false);
+                updateCacheStatus('offline', 'Showing saved history for the selected date range');
+                showToast('Could not load the live date range. Showing saved stock history where available.', 'warning');
+            }
+        }
+
         function applySearch(rows) {
             const term = (searchFilter.value || '').toLowerCase().trim();
+            const dateRange = getStockDateRange();
             const customRange = (value, min, max) => {
                 const amount = Number(value) || 0;
                 return (min.value === '' || amount >= Number(min.value)) &&
                     (max.value === '' || amount <= Number(max.value));
             };
             return rows.filter(r => {
+                if (dateRange === false) return false;
+                if (dateRange) {
+                    const timestamp = r.timestamp && typeof r.timestamp.toDate === 'function'
+                        ? r.timestamp.toDate()
+                        : new Date(r.timestamp || 0);
+                    if (!Number.isFinite(timestamp.getTime()) ||
+                        (dateRange.start && timestamp < dateRange.start) ||
+                        (dateRange.end && timestamp >= dateRange.end)) return false;
+                }
                 if (actionFilter.value !== 'all' && r.actionType !== actionFilter.value) return false;
                 if (sourceFilter.value !== 'all' && r.source !== sourceFilter.value) return false;
                 if (statusFilter.value !== 'all' && r.status !== statusFilter.value) return false;
@@ -1750,7 +1954,9 @@
                     ? history.filter(record => record.id !== movementId)
                     : history.map(record => record.id === movementId ? updatedRecord : record);
                 totalHistoryCount = history.length;
-                writeStockHistoryCache(getSelectedStockDateKey(), history, isDailyCacheComplete);
+                if (!getStockDateRange()) {
+                    writeStockHistoryCache(getSelectedStockDateKey(), history, isDailyCacheComplete);
+                }
                 renderTable();
 
                 await showStockModal({
@@ -1816,20 +2022,23 @@
             if (displayedRows.length === 0) {
                 historyTable.style.display = 'none';
                 emptyState.style.display = 'block';
-                paginationContainer.style.display = cachedMode
-                    ? 'none' : 'flex';
-                pageInfo.textContent = getStockHistoryPageInfo(totalPages, rangeStart, rangeEnd, knownTotal);
+                paginationContainer.style.display = 'grid';
+                pageInfo.textContent = cachedMode
+                    ? rows.length.toLocaleString() + ' cached records'
+                    : getStockHistoryPageInfo(totalPages, rangeStart, rangeEnd,
+                        isDailyCacheComplete ? rows.length : knownTotal);
+                firstPageBtn.disabled = cachedMode || currentPage <= 1;
                 prevPageBtn.disabled = cachedMode || currentPage <= 1;
                 nextPageBtn.disabled = cachedMode || (totalPages !== null
                     ? currentPage >= totalPages
                     : !hasNextPage);
-                updateHistoryScrollProxy();
+                lastPageBtn.disabled = cachedMode || !isDailyCacheComplete || currentPage >= filteredPages;
                 return;
             }
 
             historyTable.style.display = 'table';
             emptyState.style.display = 'none';
-            paginationContainer.style.display = 'flex';
+            paginationContainer.style.display = 'grid';
 
             historyBody.innerHTML = displayedRows.map(record => {
                 const isIncrease = (record.quantityChanged || 0) > 0;
@@ -1843,6 +2052,8 @@
                     record.status === 'pending' ? 'Pending' :
                     record.status === 'cancelled' ? 'Cancelled' :
                     (record.status || 'Unknown');
+                const submitterName = getStockPersonName(record.managerName, record.manager);
+                const salesManagerName = getStockPersonName(record.salesManagerName, record.salesManagerId);
 
                 const net = getProductNetwork(record);
                 const netLabel = net ? net.charAt(0).toUpperCase() + net.slice(1) : 'General';
@@ -1861,7 +2072,7 @@
                     record._cacheStatus !== 'cached' && !cachedMode;
                 const actionCell =
                     '<td><div class="history-actions">' +
-                        '<button class="stock-view-btn" data-id="' + escapeHtml(record.id) + '" type="button"><i class="fas fa-eye" aria-hidden="true"></i> View</button>' +
+                        '<button class="stock-view-btn" data-id="' + escapeHtml(record.id) + '" type="button" aria-label="View transaction details" title="View transaction details"><i class="fas fa-eye" aria-hidden="true"></i> View</button>' +
                         (canCancelRecord
                             ? '<button class="cancel-pending-btn" data-id="' + escapeHtml(record.id) + '" type="button"><i class="fas fa-ban" aria-hidden="true"></i> Cancel</button>'
                             : '') +
@@ -1875,6 +2086,19 @@
                         '<span class="badge-decrease" style="' + (isIncrease ? 'display:none;' : '') + '">-' + changeValue + '</span>' +
                         '<span class="stock-transition">' + previousStock + ' &rarr; ' + newStock + '</span>' +
                     '</div>';
+                const peopleCell =
+                    '<td class="history-people-cell" aria-label="Submitted by and Sales Manager">' +
+                        '<div class="user-cell" aria-label="Submitted by: ' + escapeHtml(submitterName) + '">' +
+                            getUserAvatarHtml(record.manager, submitterName, 'allocator-avatar') +
+                            '<span class="user-name">' + escapeHtml(submitterName) + '</span>' +
+                        '</div>' +
+                        (record.salesManagerId || record.salesManagerName
+                            ? '<div class="user-cell" aria-label="Sales Manager: ' + escapeHtml(salesManagerName) + '">' +
+                                getUserAvatarHtml(record.salesManagerId, salesManagerName, '') +
+                                '<span class="user-name">' + escapeHtml(salesManagerName) + '</span>' +
+                            '</div>'
+                            : '') +
+                    '</td>';
 
                 return '<tr>' +
                     '<td style="white-space:nowrap;">' + formatDate(record.timestamp) + '</td>' +
@@ -1882,6 +2106,7 @@
                     '<td>' + stockChangeCell + '</td>' +
                     '<td class="stock-new">' + newStock + '</td>' +
                     '<td><span class="status-pill ' + statusClass + '">' + escapeHtml(statusLabel) + '</span></td>' +
+                    peopleCell +
                     dataStatusCell +
                     actionCell +
                 '</tr>';
@@ -1902,24 +2127,16 @@
                 });
             });
 
-            pageInfo.textContent = getStockHistoryPageInfo(totalPages, rangeStart, rangeEnd, knownTotal);
+            pageInfo.textContent = cachedMode
+                ? rows.length.toLocaleString() + ' cached records'
+                : getStockHistoryPageInfo(totalPages, rangeStart, rangeEnd,
+                    isDailyCacheComplete ? rows.length : knownTotal);
+            firstPageBtn.disabled = cachedMode || currentPage <= 1;
             prevPageBtn.disabled = cachedMode || currentPage <= 1;
             nextPageBtn.disabled = cachedMode || (totalPages !== null
                 ? currentPage >= totalPages
                 : !hasNextPage);
-            updateHistoryScrollProxy();
-        }
-
-        function updateHistoryScrollProxy() {
-            const tableWidth = historyTable.scrollWidth;
-            const hasHorizontalOverflow = historyTable.style.display !== 'none' &&
-                tableWidth > historyContainer.clientWidth + 1;
-            historyScrollProxy.style.display = hasHorizontalOverflow ? 'block' : 'none';
-            historyScrollProxyContent.style.width = tableWidth + 'px';
-            if (dataMode.value === 'cached') {
-                paginationContainer.style.display = hasHorizontalOverflow ? 'flex' : 'none';
-            }
-            if (hasHorizontalOverflow) historyScrollProxy.scrollLeft = historyContainer.scrollLeft;
+            lastPageBtn.disabled = cachedMode || !isDailyCacheComplete || currentPage >= filteredPages;
         }
 
         function showStockDetails(recordId, trigger) {
@@ -2082,8 +2299,30 @@
         function getStockHistoryPageInfo(totalPages, rangeStart, rangeEnd, totalCount) {
             const pages = totalPages === null ? '?' : totalPages;
             const range = rangeStart + ' - ' + rangeEnd;
-            const total = totalCount === null ? 'total unavailable' : 'of ' + totalCount;
-            return 'Page ' + currentPage + ' of ' + pages + ' (' + range + ' transaction(s) ' + total + ')';
+            const total = totalCount === null ? 'total unavailable' : Number(totalCount).toLocaleString();
+            return 'Page ' + currentPage + ' of ' + pages + ' (' + range + ' transactions of ' + total + ')';
+        }
+
+        async function goToFirstPage() {
+            if (currentPage <= 1) return;
+            currentPage = 1;
+            if (isDailyCacheComplete || (isDailyCacheLoaded && history.length >= pageSize)) {
+                renderTable();
+            } else {
+                await loadStockHistory('first');
+            }
+        }
+
+        function goToLastPage() {
+            if (dataMode.value === 'cached') return;
+            if (getStockDateRange() === false) {
+                showToast('Choose a valid date range with both dates set and the start date before the end date.', 'warning');
+                return;
+            }
+            if (!isDailyCacheComplete) return;
+            const lastPage = Math.max(1, Math.ceil(applySearch(history).length / pageSize));
+            currentPage = lastPage;
+            renderTable();
         }
 
         function resetFilters() {
@@ -2106,73 +2345,12 @@
             datePreset.value = 'today';
             customDate.value = localDateKey(new Date());
             customDateGroup.style.display = 'none';
+            dateRangePreset.value = 'all';
+            dateRangeStart.value = '';
+            dateRangeEnd.value = '';
+            updateDateRangeVisibility();
             currentPage = 1;
             loadStockHistory('first');
-        }
-
-        function exportToCSV() {
-            const rows = applySearch(history);
-            if (rows.length === 0) {
-                showToast('No data to export on this page', 'warning');
-                return;
-            }
-
-            const headers = [
-                'Date', 'Product Name', 'Supplier', 'Previous Stock', 'Change', 'New Stock',
-                ...(canSeeCost ? ['Unit Cost', 'Cost Value'] : []),
-                'Unit Selling', 'Selling Value',
-                'Status', 'Manager (Submitted By)', 'Manager Email',
-                'Sales Manager', 'Sales Manager Email',
-                'Confirmed / Cancelled By', 'Processed At',
-                'Action Type', 'Source', 'Description'
-            ];
-
-            const dataRows = rows.map(r => {
-                const amounts = getRecordAmounts(r);
-                const base = [
-                    formatDate(r.timestamp),
-                    r.productName,
-                    r.supplierName || '',
-                    r.previousStock,
-                    (r.quantityChanged > 0 ? '+' : '') + r.quantityChanged,
-                    r.newStock
-                ];
-                if (canSeeCost) {
-                    base.push(amounts.unitCost);
-                    base.push(amounts.costValue);
-                }
-                base.push(amounts.unitSelling);
-                base.push(amounts.sellingValue);
-                base.push(r.status);
-                base.push(r.managerName || getUserDisplayName(r.manager, r.managerEmail));
-                base.push(r.managerEmail || '');
-                base.push(r.salesManagerName || (r.salesManagerId ? getUserDisplayName(r.salesManagerId, r.salesManagerEmail) : ''));
-                base.push(r.salesManagerEmail || '');
-                const actorId = r.status === 'cancelled' ? r.cancelledBy : r.confirmedBy;
-                const actorName = r.status === 'cancelled' ? r.cancelledByName : r.confirmedByName;
-                const actorAt = r.status === 'cancelled' ? r.cancelledAt : r.confirmedAt;
-                base.push(actorName || (actorId ? getUserDisplayName(actorId) : ''));
-                base.push(actorAt ? formatDate(actorAt) : '');
-                base.push(r.actionType);
-                base.push(r.source);
-                base.push(r.reason || '');
-                return base;
-            });
-
-            const csvContent = [headers, ...dataRows].map(row =>
-                row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
-            ).join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            link.href = url;
-            link.setAttribute('download', 'stock_history_page_' + currentPage + '.csv');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('Export completed', 'success');
         }
 
         async function initApp() {
@@ -2268,20 +2446,15 @@
                     closeStockDetails();
                 }
             });
-            historyContainer.addEventListener('scroll', () => {
-                if (isSyncingHistoryScroll || historyScrollProxy.style.display === 'none') return;
-                isSyncingHistoryScroll = true;
-                historyScrollProxy.scrollLeft = historyContainer.scrollLeft;
-                requestAnimationFrame(() => { isSyncingHistoryScroll = false; });
+            applyBtn.addEventListener('click', () => {
+                currentPage = 1;
+                loadStockHistory('first');
             });
-            historyScrollProxy.addEventListener('scroll', () => {
-                if (isSyncingHistoryScroll) return;
-                isSyncingHistoryScroll = true;
-                historyContainer.scrollLeft = historyScrollProxy.scrollLeft;
-                requestAnimationFrame(() => { isSyncingHistoryScroll = false; });
+            resetBtn.addEventListener('click', resetFilters);
+            searchFilter.addEventListener('input', () => {
+                currentPage = 1;
+                renderTable();
             });
-            window.addEventListener('resize', updateHistoryScrollProxy);
-
             syncBtn.addEventListener('click', () => {
                 if (dataMode.value !== 'live') return;
                 currentPage = 1;
@@ -2292,6 +2465,7 @@
                 const cachedMode = dataMode.value === 'cached';
                 datePreset.disabled = cachedMode;
                 customDate.disabled = cachedMode;
+                updateDateRangeVisibility();
                 setStockHistorySyncing(false);
                 currentPage = 1;
                 loadStockHistory('first');
@@ -2307,6 +2481,19 @@
                 currentPage = 1;
                 loadStockHistory('first');
             });
+            dateRangePreset.addEventListener('change', () => {
+                const isCustom = dateRangePreset.value === 'custom';
+                updateDateRangeVisibility();
+                if (!isCustom || getStockDateRange()) {
+                    currentPage = 1;
+                    loadStockHistory('first');
+                }
+            });
+            [dateRangeStart, dateRangeEnd].forEach(input => input.addEventListener('change', () => {
+                if (dateRangePreset.value !== 'custom' || !dateRangeStart.value || !dateRangeEnd.value) return;
+                currentPage = 1;
+                loadStockHistory('first');
+            }));
 
             [
                 sellerFilter, supplierFilter, networkFilter, productFilterAdvanced,
@@ -2325,6 +2512,7 @@
                 loadStockHistory('first');
             });
 
+            firstPageBtn.addEventListener('click', goToFirstPage);
             prevPageBtn.addEventListener('click', () => {
                 if (currentPage <= 1) return;
                 currentPage--;
@@ -2354,9 +2542,7 @@
                     loadStockHistory('next');
                 }
             });
-
-            searchFilter.addEventListener('input', () => renderTable());
-            searchFilter.addEventListener('keyup', (e) => { if (e.key === 'Enter') renderTable(); });
+            lastPageBtn.addEventListener('click', goToLastPage);
 
             window.addEventListener('online',  () => {
                 updateCacheStatus('online', 'Back online - syncing...');
@@ -2370,6 +2556,8 @@
             window.addEventListener('beforeunload', stopDataListeners);
 
             customDate.value = localDateKey(new Date());
+            dateRangePreset.value = 'all';
+            updateDateRangeVisibility();
             datePreset.disabled = dataMode.value === 'cached';
             customDate.disabled = dataMode.value === 'cached';
             initApp();
