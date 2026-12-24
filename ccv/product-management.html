@@ -279,9 +279,13 @@
                         <h1><i class="fas fa-boxes"></i> Product Management</h1>
                         <div class="header-actions">
                             <button class="btn btn-secondary" id="manage-categories-btn"><i class="fas fa-tags"></i> Categories</button>
+                            <button class="btn btn-secondary" id="import-products-btn"><i class="fas fa-file-import"></i> Import</button>
+                            <button class="btn btn-secondary" id="export-products-csv-btn"><i class="fas fa-file-csv"></i> Export CSV</button>
+                            <button class="btn btn-secondary" id="export-products-json-btn"><i class="fas fa-file-code"></i> Export JSON</button>
                             <button class="btn btn-primary" id="add-product-btn">
                                 <i class="fas fa-plus"></i> Add Product
                             </button>
+                            <input type="file" id="product-import-file" accept=".csv,.json,text/csv,application/json" style="display: none;">
                         </div>
                     </div>
 
@@ -593,6 +597,13 @@
         // ============================================================
         const EDITOR_ROLES = ['admin', 'general manager', 'ceo', 'manager', 'project manager', 'project viewer'];
         const PAGE_LINK    = 'product-management.html';
+        const PRODUCT_EXPORT_FIELDS = [
+            'id', 'name', 'productCode', 'network', 'denomination', 'category',
+            'sellingPrice', 'costPrice', 'stock', 'targetStock', 'lowStockThreshold',
+            'status', 'displayStock', 'image', 'productImage', 'productIcon',
+            'description', 'order'
+        ];
+        const PRODUCT_NETWORKS = ['mtn', 'airtel', 'glo', '9mobile'];
 
         const NETWORK_IMAGES = {
             mtn: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhL5cW0gtxBm6tr7tN055e7p3I-wRY9lNP0RqftFYtXLUVaN5aB9DUrCC16gsX12WvkmwQ0v8jo9t6F6aXqEo3T2tBCAtbskp4Ij3yfFwbilkNvZV-iQ6Owv1X4AdqTeiVEyj3oO5IEI7jaAMP-bVhORhi3nBXtXTqkR8NctIB6OFUea6O0jmPV31-5tp0/s225/download.png",
@@ -606,6 +617,7 @@
         // ============================================================
         let currentUser = null;
         let currentAdminDoc = null;
+        let adminProfileSyncState = 'unknown';
         let rawRole = null;
         let effectiveRole = null;
         let currentSection = 'general';
@@ -628,8 +640,9 @@
         let productsListener = null, categoriesListener = null;
         let editingProductIcon = 'fa-box';
         let editingProductImage = '';
-        let productsLoadingTimer = null;
+        let productLoadingTimer = null;
         let initLoadingTimer = null;
+        let importingProducts = false;
 
         // DOM
         const productModal            = document.getElementById('product-modal');
@@ -750,16 +763,16 @@
             if (!forceServer) {
                 try {
                     const cachedDoc = await window.DB.getMenuConfig().get({ source: 'cache' });
-                    if (cachedDoc.exists) {
-                        menuConfig = expandCombinedRoles((cachedDoc.data() || {}).config || {});
-                        return;
-                    }
+                    menuConfig = cachedDoc.exists
+                        ? expandCombinedRoles((cachedDoc.data() || {}).config || {})
+                        : null;
                 } catch (error) {
                     console.warn('[ProductMgmt] Firestore menu cache unavailable:', error.message || error);
+                    menuConfig = null;
                 }
+                return;
             }
             if (!navigator.onLine) {
-                if (!menuConfig) menuConfig = null;
                 return;
             }
             try {
@@ -777,17 +790,14 @@
             if (!forceServer) {
                 try {
                     const cachedDoc = await window.DB.getSetting('pageStatuses').get({ source: 'cache' });
-                    if (cachedDoc.exists) {
-                        pageStatuses = (cachedDoc.data() || {}).statuses || {};
-                        return;
-                    }
-                    pageStatuses = {};
+                    pageStatuses = cachedDoc.exists ? (cachedDoc.data() || {}).statuses || {} : {};
                 } catch (error) {
                     console.warn('[ProductMgmt] Firestore page status cache unavailable:', error.message || error);
+                    pageStatuses = null;
                 }
+                return;
             }
             if (!navigator.onLine) {
-                if (!pageStatuses) pageStatuses = null;
                 return;
             }
             try {
@@ -797,6 +807,10 @@
                 console.warn('[ProductMgmt] Page status server sync unavailable:', error.message || error);
                 if (!pageStatuses) pageStatuses = null;
             }
+        }
+
+        function hasCachedAccess() {
+            return !!currentAdminDoc && !!menuConfig && !!pageStatuses;
         }
 
         function resolvePermissions() {
@@ -903,8 +917,10 @@
             // Header buttons
             const addBtn = document.getElementById('add-product-btn');
             const catBtn = document.getElementById('manage-categories-btn');
+            const importBtn = document.getElementById('import-products-btn');
             if (addBtn) addBtn.disabled = !canAdd;
             if (catBtn) catBtn.disabled = false; // Modal opens, but inner controls respect perms
+            if (importBtn) importBtn.disabled = !canAdd || importingProducts;
 
             // Product modal save button
             const saveProd = document.getElementById('save-product-btn');
@@ -981,6 +997,306 @@
             if (!cacheStatusEl) return;
             cacheStatusEl.textContent = text;
             cacheStatusEl.className = 'cache-status ' + (cls || '');
+        }
+
+        function normalizeImportedKey(key) {
+            return String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function parseProductCsv(text) {
+            const rows = [];
+            let row = [];
+            let field = '';
+            let quoted = false;
+            text = text.replace(/^\uFEFF/, '');
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                if (quoted) {
+                    if (char === '"' && text[i + 1] === '"') {
+                        field += '"';
+                        i++;
+                    } else if (char === '"') {
+                        quoted = false;
+                    } else {
+                        field += char;
+                    }
+                } else if (char === '"' && field.length === 0) {
+                    quoted = true;
+                } else if (char === ',') {
+                    row.push(field);
+                    field = '';
+                } else if (char === '\n' || char === '\r') {
+                    row.push(field);
+                    if (row.some(value => value.trim() !== '')) rows.push(row);
+                    row = [];
+                    field = '';
+                    if (char === '\r' && text[i + 1] === '\n') i++;
+                } else {
+                    field += char;
+                }
+            }
+            if (quoted) throw new Error('The CSV file contains an unclosed quoted field.');
+            row.push(field);
+            if (row.some(value => value.trim() !== '')) rows.push(row);
+            if (rows.length < 2) throw new Error('The CSV file must include a header and at least one product.');
+
+            const headers = rows.shift().map(normalizeImportedKey);
+            if (headers.some(header => !header)) throw new Error('The CSV file contains an empty column name.');
+            if (new Set(headers).size !== headers.length) throw new Error('The CSV file contains duplicate column names.');
+            if (!headers.includes('id') && !headers.includes('productid')) {
+                throw new Error('The CSV file must include an id or Product ID column.');
+            }
+
+            return rows.map((values, index) => {
+                const record = { __rowNumber: index + 2, __fromCsv: true };
+                headers.forEach((header, column) => {
+                    record[header] = values[column] === undefined ? '' : values[column];
+                });
+                return record;
+            });
+        }
+
+        function parseProductImport(text, fileName) {
+            const extension = String(fileName || '').split('.').pop().toLowerCase();
+            if (extension === 'csv') return parseProductCsv(text);
+            if (extension !== 'json') throw new Error('Choose a CSV or JSON file.');
+
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (error) {
+                throw new Error('The JSON file could not be parsed: ' + error.message);
+            }
+            const records = Array.isArray(parsed) ? parsed : parsed && parsed.products;
+            if (!Array.isArray(records) || !records.length) {
+                throw new Error('The JSON file must contain a non-empty product array.');
+            }
+            return records.map((record, index) => {
+                if (!record || typeof record !== 'object' || Array.isArray(record)) {
+                    throw new Error('Product row ' + (index + 1) + ' must be an object.');
+                }
+                const normalized = { __rowNumber: index + 1 };
+                Object.keys(record).forEach(key => {
+                    normalized[normalizeImportedKey(key)] = record[key];
+                });
+                return normalized;
+            });
+        }
+
+        function normalizeImportedProduct(record) {
+            const value = (...keys) => {
+                for (const key of keys) {
+                    const normalizedKey = normalizeImportedKey(key);
+                    if (Object.prototype.hasOwnProperty.call(record, normalizedKey)) {
+                        const importedValue = record[normalizedKey];
+                        if (record.__fromCsv && typeof importedValue === 'string' &&
+                            /^'(?:'|(?=\s*[=+\-@]))/.test(importedValue)) {
+                            return importedValue.slice(1);
+                        }
+                        return importedValue;
+                    }
+                }
+                return undefined;
+            };
+            const rowNumber = record.__rowNumber || '?';
+            const fail = message => { throw new Error('Product row ' + rowNumber + ': ' + message); };
+            const id = String(value('id', 'productId') || '').trim();
+            if (!id) fail('product ID is required.');
+            if (id.indexOf('/') !== -1) fail('product ID cannot contain a slash.');
+
+            const network = String(value('network') || '').trim().toLowerCase();
+            if (PRODUCT_NETWORKS.indexOf(network) === -1) fail('network must be MTN, Airtel, Glo, or 9Mobile.');
+
+            const name = String(value('name', 'productName') || '').trim();
+            const category = String(value('category', 'categoryId') || '').trim();
+            if (!name) fail('product name is required.');
+            if (!category) fail('category ID is required.');
+
+            const numberValue = (keys, label, defaultValue, options) => {
+                const raw = value(...keys);
+                if (raw === undefined || raw === null || raw === '') {
+                    if (defaultValue !== undefined) return defaultValue;
+                    fail(label + ' is required.');
+                }
+                const parsed = Number(raw);
+                if (!Number.isFinite(parsed) || (options && options.integer && !Number.isInteger(parsed)) ||
+                    (options && options.min !== undefined && parsed < options.min)) {
+                    fail(label + ' must be a valid number' +
+                        (options && options.min !== undefined ? ' of at least ' + options.min : '') + '.');
+                }
+                return parsed;
+            };
+
+            const displayStockValue = value('displayStock');
+            let displayStock = true;
+            if (displayStockValue !== undefined && displayStockValue !== null && displayStockValue !== '') {
+                if (typeof displayStockValue === 'boolean') {
+                    displayStock = displayStockValue;
+                } else {
+                    const normalizedBoolean = String(displayStockValue).trim().toLowerCase();
+                    if (['true', '1', 'yes'].includes(normalizedBoolean)) displayStock = true;
+                    else if (['false', '0', 'no'].includes(normalizedBoolean)) displayStock = false;
+                    else fail('displayStock must be true or false.');
+                }
+            }
+
+            const status = String(value('status') || 'active').trim().toLowerCase();
+            if (status !== 'active' && status !== 'inactive') fail('status must be active or inactive.');
+
+            return {
+                id,
+                data: {
+                    network,
+                    denomination: numberValue(['denomination'], 'denomination', undefined, { min: 1, integer: true }),
+                    name,
+                    productCode: String(value('productCode', 'sku') || '').trim(),
+                    category,
+                    sellingPrice: numberValue(['sellingPrice'], 'selling price', undefined, { min: 0 }),
+                    costPrice: numberValue(['costPrice'], 'cost price', undefined, { min: 0 }),
+                    targetStock: numberValue(['targetStock'], 'target stock', 100, { min: 1, integer: true }),
+                    lowStockThreshold: numberValue(['lowStockThreshold'], 'low stock threshold', 10, { min: 0, integer: true }),
+                    status,
+                    displayStock,
+                    image: String(value('image') || NETWORK_IMAGES[network] || ''),
+                    productImage: String(value('productImage') || ''),
+                    productIcon: String(value('productIcon') || 'fa-box'),
+                    description: String(value('description') || '')
+                }
+            };
+        }
+
+        function exportProducts(format) {
+            if (document.getElementById('loading-state').style.display !== 'none') {
+                showToast('Wait until the product list finishes loading before exporting.', 'warning');
+                return;
+            }
+            const records = products.slice()
+                .sort((a, b) => (a.order || 0) - (b.order || 0))
+                .map(product => {
+                    const record = {};
+                    PRODUCT_EXPORT_FIELDS.forEach(field => {
+                        record[field] = product[field] === undefined ? '' : product[field];
+                    });
+                    return record;
+                });
+            let content;
+            let mimeType;
+            if (format === 'csv') {
+                const csvValue = value => {
+                    let text = value === null || value === undefined ? '' : String(value);
+                    if (/^\s*[=+\-@]/.test(text) || text.charAt(0) === "'") text = "'" + text;
+                    return '"' + text.replace(/"/g, '""') + '"';
+                };
+                content = '\uFEFF' + [
+                    PRODUCT_EXPORT_FIELDS.map(csvValue).join(','),
+                    ...records.map(record => PRODUCT_EXPORT_FIELDS.map(field => csvValue(record[field])).join(','))
+                ].join('\r\n');
+                mimeType = 'text/csv;charset=utf-8';
+            } else {
+                content = JSON.stringify(records, null, 2);
+                mimeType = 'application/json;charset=utf-8';
+            }
+
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'products-' + new Date().toISOString().slice(0, 10) + '.' + format;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Exported ' + records.length + ' product(s) as ' + format.toUpperCase() + '.');
+        }
+
+        async function importProductsFromFile(file) {
+            if (!canAdd) {
+                showToast('No add permission to import products.', 'warning');
+                return;
+            }
+            if (importingProducts) return;
+            if (document.getElementById('loading-state').style.display !== 'none') {
+                showToast('Wait until the product list finishes loading before importing.', 'warning');
+                return;
+            }
+            if (!navigator.onLine) {
+                showToast('Connect to the internet to safely check product IDs before importing.', 'warning');
+                return;
+            }
+            if (!window.firebaseDb || typeof window.firebaseDb.runTransaction !== 'function') {
+                showToast('Firestore transactions are unavailable; products were not imported.', 'error');
+                return;
+            }
+
+            const importButton = document.getElementById('import-products-btn');
+            const originalButtonHtml = importButton.innerHTML;
+            importingProducts = true;
+            applyViewOnlyLock();
+
+            let importedCount = 0;
+            let skippedExistingCount = 0;
+            let skippedFileDuplicateCount = 0;
+            try {
+                const records = parseProductImport(await file.text(), file.name);
+                const seenIds = new Set();
+                const importRows = [];
+                records.forEach(record => {
+                    const product = normalizeImportedProduct(record);
+                    if (seenIds.has(product.id)) {
+                        skippedFileDuplicateCount++;
+                        return;
+                    }
+                    seenIds.add(product.id);
+                    importRows.push(product);
+                });
+
+                let nextOrder = products.reduce((max, product) => Math.max(max, Number(product.order) || 0), 0);
+                const chunkSize = 400;
+                for (let offset = 0; offset < importRows.length; offset += chunkSize) {
+                    const chunk = importRows.slice(offset, offset + chunkSize);
+                    importButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importing ' +
+                        Math.min(offset + chunk.length, importRows.length) + '/' + importRows.length;
+
+                    const result = await window.firebaseDb.runTransaction(async transaction => {
+                        const refs = chunk.map(product => window.DB.getProduct(product.id));
+                        const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)));
+                        const importedIds = [];
+                        let order = nextOrder;
+                        snapshots.forEach((snapshot, index) => {
+                            if (snapshot.exists) return;
+                            const product = chunk[index];
+                            order++;
+                            transaction.set(refs[index], Object.assign({}, product.data, {
+                                stock: 0,
+                                order,
+                                createdAt: window.DB.serverTimestamp(),
+                                updatedAt: window.DB.serverTimestamp()
+                            }));
+                            importedIds.push(product.id);
+                        });
+                        return { importedIds, skippedExisting: snapshots.length - importedIds.length };
+                    });
+
+                    importedCount += result.importedIds.length;
+                    skippedExistingCount += result.skippedExisting;
+                    nextOrder += result.importedIds.length;
+                }
+
+                showToast('Import complete: ' + importedCount + ' imported; ' +
+                    skippedExistingCount + ' existing ID(s) and ' + skippedFileDuplicateCount +
+                    ' duplicate file ID(s) skipped. New products start with zero stock.');
+            } catch (error) {
+                console.error('[ProductMgmt] Product import failed:', error);
+                const progress = importedCount
+                    ? ' Import stopped after ' + importedCount + ' product(s) were imported.'
+                    : '';
+                showToast('Import failed:' + progress + ' ' + error.message, 'error');
+            } finally {
+                importingProducts = false;
+                importButton.innerHTML = originalButtonHtml;
+                applyViewOnlyLock();
+            }
         }
 
         // ============================================================
@@ -1704,6 +2020,7 @@
                 contentEl.style.display = 'none';
                 currentUser = user;
                 currentAdminDoc = null;
+                adminProfileSyncState = 'unknown';
                 menuConfig = null;
                 pageStatuses = null;
                 products = [];
@@ -1721,15 +2038,42 @@
                     loadPageStatuses()
                 ]);
                 if (!currentUser || currentUser.uid !== user.uid) return;
-                if (!currentAdminDoc || !menuConfig || !pageStatuses) {
-                    showGate('blocked', 'Access Unavailable',
-                        'Your profile and page access settings could not be loaded from Firestore.', null);
+
+                if (hasCachedAccess()) {
+                    if (!enforceCachedAccess()) return;
+                    showProductManagement();
+                    if (navigator.onLine) {
+                        refreshAccessData(user.uid).catch(error =>
+                            console.warn('[ProductMgmt] Background access sync failed:', error.message || error));
+                    }
                     return;
                 }
-                if (!enforceCachedAccess()) return;
-                showProductManagement();
-                refreshAccessData(user.uid).catch(error =>
-                    console.warn('[ProductMgmt] Background access sync failed:', error.message || error));
+
+                if (!navigator.onLine) {
+                    showGate('blocked', 'Offline Access Unavailable',
+                        'Saved profile and page access data are unavailable. Reconnect and try again.', null);
+                    return;
+                }
+
+                let timeoutId;
+                const accessSync = refreshAccessData(user.uid).catch(error => {
+                    console.warn('[ProductMgmt] Initial access sync failed:', error.message || error);
+                });
+                const syncCompleted = await Promise.race([
+                    accessSync.then(() => true),
+                    new Promise(resolve => {
+                        timeoutId = setTimeout(() => resolve(false), 10000);
+                    })
+                ]);
+                if (timeoutId) clearTimeout(timeoutId);
+                if (!currentUser || currentUser.uid !== user.uid) return;
+                if (contentEl.style.display === 'none' && gateEl.style.display === 'none') {
+                    showGate('blocked', 'Access Unavailable',
+                        syncCompleted
+                            ? 'Your profile or page access settings could not be loaded from Firestore.'
+                            : 'Access verification timed out. Reconnect and try again.',
+                        null);
+                }
             });
         }
 
@@ -1759,21 +2103,33 @@
                     const cachedDoc = await window.DB.getUser(uid).get({ source: 'cache' });
                     if (cachedDoc.exists) {
                         currentAdminDoc = cachedDoc.data() || {};
-                        return;
+                        adminProfileSyncState = 'cached';
+                    } else {
+                        currentAdminDoc = null;
+                        adminProfileSyncState = 'unavailable';
                     }
                 } catch (error) {
                     console.warn('[ProductMgmt] Firestore user cache unavailable:', error.message || error);
+                    currentAdminDoc = null;
+                    adminProfileSyncState = 'unavailable';
                 }
+                return;
             }
-            if (!navigator.onLine) return;
+            if (!navigator.onLine) {
+                adminProfileSyncState = 'unavailable';
+                return;
+            }
             try {
                 const doc = await window.DB.getUser(uid).get({ source: 'server' });
                 if (doc.exists) {
                     currentAdminDoc = doc.data() || {};
+                    adminProfileSyncState = 'server';
                 } else {
                     currentAdminDoc = null;
+                    adminProfileSyncState = 'missing';
                 }
             } catch (error) {
+                adminProfileSyncState = 'unavailable';
                 console.warn('[ProductMgmt] User profile server sync unavailable:', error.message || error);
             }
         }
@@ -1787,11 +2143,20 @@
             ]);
             if (!currentUser || currentUser.uid !== uid) return;
             if (!currentAdminDoc) {
-                showGate('blocked', 'User Not Found', 'Your user record could not be found in Firestore.', null);
+                if (adminProfileSyncState === 'missing') {
+                    showGate('blocked', 'User Not Found', 'Your user record could not be found in Firestore.', null);
+                } else if (wasHidden) {
+                    showGate('blocked', 'Access Unavailable',
+                        'Your user profile could not be loaded from cache or Firestore. Reconnect and try again.', null);
+                }
                 return;
             }
             if (!menuConfig || !pageStatuses) {
                 console.warn('[ProductMgmt] Access settings could not be refreshed from Firestore.');
+                if (wasHidden) {
+                    showGate('blocked', 'Access Unavailable',
+                        'Your page access settings could not be loaded from cache or Firestore. Reconnect and try again.', null);
+                }
                 return;
             }
             if (!enforceCachedAccess()) {
@@ -1805,6 +2170,22 @@
         // BIND
         // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
+            const importFileInput = document.getElementById('product-import-file');
+            document.getElementById('import-products-btn').addEventListener('click', () => {
+                if (!canAdd || importingProducts) return;
+                importFileInput.click();
+            });
+            importFileInput.addEventListener('change', event => {
+                const file = event.target.files && event.target.files[0];
+                if (file) {
+                    importProductsFromFile(file).finally(() => {
+                        importFileInput.value = '';
+                    });
+                }
+            });
+            document.getElementById('export-products-csv-btn').addEventListener('click', () => exportProducts('csv'));
+            document.getElementById('export-products-json-btn').addEventListener('click', () => exportProducts('json'));
+
             document.getElementById('search-btn').addEventListener('click', () => { currentPage = 1; applyFilters(); });
             document.getElementById('refresh-btn').addEventListener('click', () => {
                 setupRealtimeListeners(true);
