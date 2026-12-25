@@ -662,6 +662,8 @@ var progressInterval = null;
 var authCheckComplete = false;
 var initialAuthUser = null;
 var authStateResolver = null;
+var authListenerInstance = null;
+var authCheckFallbackUsed = false;
 var cachedLogoDataUrl = null;
 var lockSoftwareChange = false;
 var lockProjectChange = false;
@@ -1165,6 +1167,8 @@ function initializeFirebase(softwareId, project) {
 function setupAuthListener() {
     var authObj = window.firebaseAuth;
     if (!authObj) return;
+    if (authListenerInstance === authObj) return;
+    authListenerInstance = authObj;
     authObj.onAuthStateChanged(function(user) {
         isAuthenticated = !!user;
         if (!authCheckComplete) {
@@ -1175,6 +1179,7 @@ function setupAuthListener() {
                 authStateResolver = null;
             }
         }
+        if (authCheckFallbackUsed && user) redirectBasedOnRole(user);
     });
 }
 
@@ -1362,8 +1367,26 @@ function checkExistingAuth() {
     if (lastEmail) loginEmail.value = lastEmail;
     if (!window.firebaseAuth) return Promise.resolve(null);
     if (authCheckComplete) return Promise.resolve(initialAuthUser);
+    setupAuthListener();
+    if (authCheckComplete) return Promise.resolve(initialAuthUser);
     return new Promise(function(resolve) {
-        authStateResolver = resolve;
+        var settled = false;
+        var timeout = setTimeout(function() {
+            if (settled) return;
+            settled = true;
+            authCheckFallbackUsed = true;
+            if (authStateResolver === complete) authStateResolver = null;
+            resolve(null);
+        }, 4000);
+
+        function complete(user) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            resolve(user);
+        }
+
+        authStateResolver = complete;
     });
 }
 
