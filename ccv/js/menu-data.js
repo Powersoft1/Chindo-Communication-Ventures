@@ -201,7 +201,17 @@
                       'project manager': { view: true, add: true,  update: true,  delete: true  },
                     }
            },
-          { name: 'Pricing & Discounts', icon: 'fa-tag',       link: 'pricing-discounts.html',  title: 'Pricing & Discounts', order: 6,
+          { name: 'Confirm Allocations', icon: 'fa-check-circle',       link: 'confirm-allocations.html',  title: 'Confirm Allocations', order: 6,
+            permissions: {
+                      'project viewer':  { view: true, add: false, update: false, delete: false },
+                      'admin': { view: true, add: true,  update: true,  delete: true  },
+                      'manager': { view: true, add: true,  update: true,  delete: true  },
+                      'ceo': { view: true, add: true, update: true, delete: true },
+                      'general manager': { view: true, add: true, update: true, delete: true },
+                      'project manager': { view: true, add: true,  update: true,  delete: true  },
+                    }
+           },
+          { name: 'Pricing & Discounts', icon: 'fa-tag',       link: 'pricing-discounts.html',  title: 'Pricing & Discounts', order: 7,
             permissions: {
                       'project viewer':  { view: true, add: false, update: false, delete: false },
                       'admin': { view: true, add: true,  update: true,  delete: true  },
