@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Minor Balance - Sales Manager</title>
+    <title>Minor Balance - Sales Management</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <style>
@@ -15,6 +15,9 @@
         .page-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
         .page-header-flex h1 { display: flex; align-items: center; gap: 12px; font-size: 1.55rem; color: var(--primary); font-weight: 700; margin: 0; flex-wrap: wrap; }
         .page-header-flex h1 i { background: rgba(220, 38, 38, 0.12); padding: 12px; border-radius: 50%; font-size: 1.4rem; }
+        .manager-selector { display: none; flex-direction: column; gap: 8px; padding: 16px 20px; margin-bottom: 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow); }
+        .manager-selector label { color: var(--text-color); font-size: .85rem; font-weight: 700; }
+        .manager-selector select { width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-color); font: inherit; }
         
         .badge-admin { font-size: 0.72rem; background: rgba(220, 38, 38, 0.12); color: var(--primary); padding: 5px 12px; border-radius: 60px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; }
         .badge-readonly { background: rgba(243, 156, 18, 0.14); color: var(--warning); }
@@ -69,15 +72,16 @@
         .confirm-modal-content { color: var(--text-color); }
         .confirm-modal-content p { color: var(--text-color); }
         #confirm-summary { color: var(--text-color); }
+        #manager-auth-password { background: #fff !important; color: #000 !important; color-scheme: light; }
 
-        .toast-message { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--dark); color: #fff; padding: 12px 24px; border-radius: 60px; font-weight: 500; z-index: 3000; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 92vw; font-size: 0.85rem; text-align: center; }
+        .toast-message { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--dark); color: #fff; padding: 12px 24px; border-radius: 60px; font-weight: 500; z-index: 10001; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 92vw; font-size: 0.85rem; text-align: center; }
         .toast-message.show { opacity: 1; }
         .toast-message.success { background: var(--success); }
         .toast-message.error { background: var(--danger); }
         .toast-message.warning { background: var(--warning); color: #201414; }
         .toast-message.info { background: var(--info); }
 
-        .realtime-status { position: fixed; bottom: 20px; left: 20px; background: var(--card-bg); padding: 6px 12px; border-radius: 20px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px; font-size: 11px; z-index: 1000; border: 1px solid var(--border-color); }
+        .realtime-status { display: flex; align-items: center; gap: 6px; margin: -12px 0 12px; font-size: 0.75rem; color: var(--text-muted); }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--success); animation: pulse 1.5s infinite; }
         .status-dot.offline { background-color: var(--danger); animation: none; }
         .status-dot.connecting { background-color: var(--warning); }
@@ -127,17 +131,24 @@
             </div>
 
             <div class="page-wrapper" id="mb-content" style="display: none;">
-                <div class="realtime-status" id="realtime-status">
-                    <span class="status-dot" id="status-dot"></span>
-                    <span id="status-text">Connected</span>
-                </div>
-
                 <div class="container">
                     <div class="page-header-flex">
                         <h1>
                             <i class="fas fa-scale-balanced"></i> Minor Balance
                             <span class="badge-admin" id="role-badge"><i class="fas fa-user-tie"></i> Sales Manager</span>
                         </h1>
+                    </div>
+
+                    <div class="realtime-status" id="realtime-status">
+                        <span class="status-dot" id="status-dot"></span>
+                        <span id="status-text">Connected</span>
+                    </div>
+
+                    <div class="manager-selector" id="manager-selector">
+                        <label for="sales-manager-select"><i class="fas fa-user-tie"></i> Sales Manager</label>
+                        <select id="sales-manager-select">
+                            <option value="">Loading sales managers...</option>
+                        </select>
                     </div>
 
                     <div id="minor-sale-date-control" style="display:none; margin-bottom:16px; padding:14px 18px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:var(--card-bg);">
@@ -174,7 +185,7 @@
                     </div>
 
                     <div class="action-bar">
-                        <div class="info"><i class="fas fa-info-circle"></i> Enter your <strong>actual physical balance</strong> to adjust</div>
+                        <div class="info" id="adjustment-info"><i class="fas fa-info-circle"></i> Enter your <strong>actual physical balance</strong> to adjust</div>
                         <button class="btn-adjust" id="adjust-btn" disabled>
                             <i class="fas fa-check-circle"></i> Adjust Balances & Complete Sales
                         </button>
@@ -197,6 +208,12 @@
             <div class="confirm-modal-content" style="padding: 20px; font-size: 0.9rem;">
                 <p>Are you sure you want to adjust these balances? This will create sales for the <strong>sold quantities</strong> and update your remaining stock.</p>
                 <div id="confirm-summary" style="margin-top: 15px; padding: 12px; background: var(--bg-color); border-radius: var(--radius-sm); border: 1px solid var(--border-color); max-height: 200px; overflow-y: auto;"></div>
+                <div style="margin-top:16px;">
+                    <p style="margin-bottom:8px;">Verify the selected Sales Manager to authorize this adjustment:</p>
+                    <p><strong>Email:</strong> <span id="manager-auth-email"></span></p>
+                    <label for="manager-auth-password" style="display:block; margin-bottom:6px; font-weight:700;">Sales Manager password</label>
+                    <input type="password" id="manager-auth-password" autocomplete="off" required style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--border-color); border-radius:8px;">
+                </div>
             </div>
             <div style="padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
                 <button id="cancel-confirm-btn" style="padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); font-weight: 700; cursor: pointer;">Cancel</button>
@@ -221,10 +238,15 @@
         'use strict';
 
         const PAGE_LINK = 'minor-balance.html';
+        const PRIVILEGED_ROLES = ['admin', 'project manager', 'manager', 'ceo'];
 
         let currentUser = null;
         let currentStaff = null;
+        let targetStaff = null;
         let effectiveRole = null;
+        let isAdminView = false;
+        let selectedManagerId = '';
+        let salesManagers = [];
         let currentSection = 'general';
         let currentSectionRoleKey = 'generalrole';
         let isReadOnly = false;
@@ -252,6 +274,7 @@
 
         let menuConfigListener = null;
         let productsListener = null;
+        let salesManagersListener = null;
         let dailyStockListener = null;
         let orderSettingsListener = null;
         let checkoutDateListener = null;
@@ -287,6 +310,9 @@
         const contentEl   = document.getElementById('mb-content');
         const readonlyBanner = document.getElementById('readonly-banner');
         const roleBadge = document.getElementById('role-badge');
+        const managerSelector = document.getElementById('manager-selector');
+        const salesManagerSelect = document.getElementById('sales-manager-select');
+        const adjustmentInfo = document.getElementById('adjustment-info');
         const saleDateControl = document.getElementById('minor-sale-date-control');
         const saleDateInput = document.getElementById('minor-sale-date');
         const saleDateHelp = document.getElementById('minor-sale-date-help');
@@ -304,6 +330,8 @@
         const closeConfirmModal = document.getElementById('close-confirm-modal');
         const cancelConfirmBtn = document.getElementById('cancel-confirm-btn');
         const confirmActionBtn = document.getElementById('confirm-action-btn');
+        const managerAuthEmail = document.getElementById('manager-auth-email');
+        const managerAuthPassword = document.getElementById('manager-auth-password');
 
         // ========== UTILS ==========
         function showToast(message, type) {
@@ -367,8 +395,28 @@
             const rawRole = (currentStaff.role || '').toLowerCase();
             const sectionRole = (currentStaff[currentSectionRoleKey] || '').toLowerCase();
             effectiveRole = rawRole && rawRole !== 'user' ? rawRole : (sectionRole || 'user');
-            isAccountActive = (currentStaff.status || 'active').toString().toLowerCase() === 'active';
-            isSellingActive = (currentStaff.sellingStatus || 'inactive').toString().toLowerCase() === 'active';
+        }
+
+        function applyTargetStaff(data) {
+            targetStaff = data || {};
+            isAccountActive = (targetStaff.status || 'active').toString().toLowerCase() === 'active';
+            isSellingActive = (targetStaff.sellingStatus || 'inactive').toString().toLowerCase() === 'active';
+        }
+
+        function getTargetManagerId() {
+            return isAdminView ? selectedManagerId : (currentUser && currentUser.uid) || '';
+        }
+
+        function getTargetManager() {
+            const targetId = getTargetManagerId();
+            if (!targetId) return null;
+            if (isAdminView) return salesManagers.find(manager => manager.id === targetId) || null;
+            return {
+                id: targetId,
+                fullName: (targetStaff && targetStaff.fullName) || (currentStaff && currentStaff.fullName) || currentUser.email || 'Sales Manager',
+                email: currentUser.email || (currentStaff && currentStaff.email) || '',
+                role: effectiveRole
+            };
         }
 
         async function hydrateFirestoreAccessCache(uid) {
@@ -451,7 +499,7 @@
 
         function stopMinorBalanceListeners() {
             [productsListener, dailyStockListener, menuConfigListener, orderSettingsListener, checkoutDateListener,
-                userStatusListener, attendanceStatusListener, dailyReturnStatusListener].forEach(unsubscribe => {
+                userStatusListener, attendanceStatusListener, dailyReturnStatusListener, salesManagersListener].forEach(unsubscribe => {
                 if (unsubscribe) {
                     try { unsubscribe(); } catch (error) {
                         console.warn('[MinorBalance] Could not stop data listener:', error);
@@ -466,6 +514,7 @@
             userStatusListener = null;
             attendanceStatusListener = null;
             dailyReturnStatusListener = null;
+            salesManagersListener = null;
             dataListenersStarted = false;
             initialProductsReady = hasReceivedProductsSnapshot;
             initialDailyStockReady = hasReceivedDailyStockSnapshot;
@@ -474,6 +523,7 @@
         function startMinorBalanceListeners() {
             if (dataListenersStarted) return;
             dataListenersStarted = true;
+            if (isAdminView) setupSalesManagersListener();
             setupProductsListener();
             setupDailyStockListener();
             setupOrderSettingsListener();
@@ -571,17 +621,26 @@
 
         function setupSellerEligibilityListeners() {
             const isServerSnapshot = snapshot => !!(snapshot.metadata && !snapshot.metadata.fromCache);
+            const targetManagerId = getTargetManagerId();
 
             if (userStatusListener) userStatusListener();
+            userStatusListener = null;
             userStatusReady = false;
             isAccountActive = false;
             isSellingActive = false;
-            userStatusListener = window.DB.getUser(currentUser.uid).onSnapshot(
+            if (!targetManagerId) {
+                targetStaff = null;
+                setupDateEligibilityListeners(currentDate);
+                refreshSellerEligibilityUI();
+                return;
+            }
+            userStatusListener = window.DB.getUser(targetManagerId).onSnapshot(
                 { includeMetadataChanges: true },
                 snapshot => {
-                    if (snapshot.exists) applyCurrentStaff(snapshot.data() || {});
+                    if (getTargetManagerId() !== targetManagerId) return;
+                    if (snapshot.exists) applyTargetStaff(snapshot.data() || {});
                     else {
-                        currentStaff = null;
+                        targetStaff = null;
                         isAccountActive = false;
                         isSellingActive = false;
                     }
@@ -589,11 +648,12 @@
                     refreshSellerEligibilityUI();
                 },
                 error => {
+                    if (getTargetManagerId() !== targetManagerId) return;
                     userStatusReady = false;
                     isAccountActive = false;
                     isSellingActive = false;
-                    console.error('[MinorBalance] Seller status listener failed:', error);
-                    showToast('Could not verify your selling status: ' + error.message, 'error');
+                    console.error('[MinorBalance] Selected Sales Manager status listener failed:', error);
+                    showToast('Could not verify the selected Sales Manager status: ' + error.message, 'error');
                     refreshSellerEligibilityUI();
                 }
             );
@@ -603,14 +663,26 @@
 
         function setupDateEligibilityListeners(selectedDate) {
             const date = selectedDate || saleDateInput.value || currentDate;
-            const isCurrentSelection = () => (saleDateInput.value || currentDate) === date;
+            const targetManagerId = getTargetManagerId();
+            const isCurrentSelection = () =>
+                (saleDateInput.value || currentDate) === date &&
+                getTargetManagerId() === targetManagerId;
             const isServerSnapshot = snapshot => !!(snapshot.metadata && !snapshot.metadata.fromCache);
 
             if (attendanceStatusListener) attendanceStatusListener();
             attendanceStatusReady = false;
             hasOpenAttendance = false;
+            if (dailyReturnStatusListener) dailyReturnStatusListener();
+            dailyReturnStatusReady = false;
+            hasDailyReturnRecord = false;
+            if (!targetManagerId) {
+                attendanceStatusListener = null;
+                dailyReturnStatusListener = null;
+                refreshSellerEligibilityUI();
+                return;
+            }
             attendanceStatusListener = window.DB.getAttendance()
-                .where('userId', '==', currentUser.uid)
+                .where('userId', '==', targetManagerId)
                 .where('date', '==', date)
                 .onSnapshot(
                     { includeMetadataChanges: true },
@@ -637,11 +709,8 @@
                     }
                 );
 
-            if (dailyReturnStatusListener) dailyReturnStatusListener();
-            dailyReturnStatusReady = false;
-            hasDailyReturnRecord = false;
             dailyReturnStatusListener = window.DB.getDailyReturns()
-                .doc(currentUser.uid + '_' + date)
+                .doc(targetManagerId + '_' + date)
                 .onSnapshot(
                     { includeMetadataChanges: true },
                     snapshot => {
@@ -703,9 +772,9 @@
             return year + '-' + month + '-' + day;
         }
 
-        async function requireOpenAttendance(date) {
+        async function requireOpenAttendance(date, targetManagerId) {
             const attendanceSnapshot = await window.DB.getAttendance()
-                .where('userId', '==', currentUser.uid)
+                .where('userId', '==', targetManagerId)
                 .where('date', '==', date)
                 .get({ source: 'server' });
             const hasClockedOut = attendanceSnapshot.docs.some(doc =>
@@ -716,7 +785,11 @@
                 return attendance.openingStatus === 'attended' && attendance.closingStatus !== 'attended';
             });
             if (hasClockedOut || !openAttendance) {
-                throw new Error('You must be clocked in and not clocked out on the selected date before creating a minor sale.');
+                const manager = getTargetManager();
+                throw new Error(isAdminView
+                    ? (manager ? manager.fullName : 'The selected Sales Manager') +
+                        ' must be clocked in and not clocked out on the selected date before creating a minor sale.'
+                    : 'You must be clocked in and not clocked out on the selected date before creating a minor sale.');
             }
             return openAttendance.ref;
         }
@@ -796,6 +869,27 @@
 
         function applyRoleUI() {
             if (!effectiveRole) return;
+            const wasAdminView = isAdminView;
+            isAdminView = PRIVILEGED_ROLES.includes(effectiveRole);
+            managerSelector.style.display = isAdminView ? 'flex' : 'none';
+            adjustmentInfo.innerHTML = isAdminView
+                ? '<i class="fas fa-info-circle"></i> Enter the selected Sales Manager\'s <strong>actual physical balance</strong> to adjust'
+                : '<i class="fas fa-info-circle"></i> Enter your <strong>actual physical balance</strong> to adjust';
+            if (wasAdminView && !isAdminView) {
+                selectedManagerId = '';
+                salesManagers = [];
+                pendingAdjustments = {};
+                if (salesManagersListener) {
+                    salesManagersListener();
+                    salesManagersListener = null;
+                }
+                renderSalesManagerSelect();
+                if (dataListenersStarted) setupSellerEligibilityListeners();
+            } else if (!wasAdminView && isAdminView && dataListenersStarted) {
+                selectedManagerId = '';
+                setupSalesManagersListener();
+                setupSellerEligibilityListeners();
+            }
             if (effectiveRole === 'admin') {
                 roleBadge.innerHTML = '<i class="fas fa-user-shield"></i> Admin';
             } else if (effectiveRole === 'project manager') {
@@ -806,6 +900,70 @@
                 roleBadge.innerHTML = '<i class="fas fa-user-tie"></i> ' + escapeHtml(effectiveRole.toUpperCase());
             } else {
                 roleBadge.innerHTML = '<i class="fas fa-user"></i> ' + escapeHtml(effectiveRole);
+            }
+        }
+
+        function renderSalesManagerSelect() {
+            const selectedId = selectedManagerId;
+            salesManagerSelect.innerHTML = '<option value="">-- Select Sales Manager --</option>';
+            salesManagers.forEach(manager => {
+                const option = document.createElement('option');
+                option.value = manager.id;
+                option.textContent = manager.email
+                    ? manager.fullName + ' (' + manager.email + ')'
+                    : manager.fullName;
+                salesManagerSelect.appendChild(option);
+            });
+            salesManagerSelect.value = salesManagers.some(manager => manager.id === selectedId) ? selectedId : '';
+            selectedManagerId = salesManagerSelect.value;
+        }
+
+        function setupSalesManagersListener() {
+            if (salesManagersListener) salesManagersListener();
+            try {
+                salesManagersListener = window.DB.getUsers().onSnapshot(
+                    { includeMetadataChanges: true },
+                    snapshot => {
+                        if (snapshot.metadata && snapshot.metadata.fromCache && snapshot.empty && navigator.onLine) return;
+                        const previousManagerId = selectedManagerId;
+                        salesManagers = [];
+                        snapshot.forEach(doc => {
+                            const data = doc.data() || {};
+                            if ((data.role || '').toLowerCase() === 'customer') return;
+                            const sectionRole = (data[currentSectionRoleKey] || '').toLowerCase();
+                            if (sectionRole !== 'sales manager' && sectionRole !== 'sales_manager') return;
+                            salesManagers.push({
+                                id: doc.id,
+                                fullName: data.fullName || 'Unnamed',
+                                email: data.email || '',
+                                role: sectionRole,
+                                status: data.status || 'active',
+                                sellingStatus: data.sellingStatus || 'inactive'
+                            });
+                        });
+                        salesManagers.sort((a, b) => {
+                            if (a.sellingStatus === 'active' && b.sellingStatus !== 'active') return -1;
+                            if (a.sellingStatus !== 'active' && b.sellingStatus === 'active') return 1;
+                            return a.fullName.localeCompare(b.fullName);
+                        });
+                        renderSalesManagerSelect();
+                        if (previousManagerId !== selectedManagerId) {
+                            pendingAdjustments = {};
+                            setupSellerEligibilityListeners();
+                            renderBalancesWhenAvailable();
+                        } else if (selectedManagerId) {
+                            targetStaff = salesManagers.find(manager => manager.id === selectedManagerId) || targetStaff;
+                        }
+                    },
+                    error => {
+                        console.error('[MinorBalance] Sales manager list listener failed:', error);
+                        showToast('Could not load sales managers: ' + error.message, 'error');
+                    }
+                );
+            } catch (error) {
+                salesManagersListener = null;
+                console.error('[MinorBalance] Could not start sales manager listener:', error);
+                showToast('Could not load sales managers: ' + (error.message || error), 'error');
             }
         }
 
@@ -829,15 +987,51 @@
             statusText.textContent = 'Live updates connected';
         }
 
+        function extractManagerStock(managerAllocationData) {
+            const products = managerAllocationData && managerAllocationData.products
+                ? managerAllocationData.products
+                : {};
+            const result = {};
+
+            Object.keys(products).forEach(key => {
+                if (!key.endsWith('Balance')) return;
+                const productId = key.slice(0, -'Balance'.length);
+                result[productId] = {
+                    in: products[productId + 'IN'] || 0,
+                    out: products[productId + 'OUT'] || 0,
+                    balance: products[key] || 0
+                };
+            });
+
+            Object.keys(products).forEach(key => {
+                if (!key.endsWith('IN')) return;
+                const productId = key.slice(0, -'IN'.length);
+                if (result[productId] !== undefined) return;
+                const inQty = products[productId + 'IN'] || 0;
+                const outQty = products[productId + 'OUT'] || 0;
+                result[productId] = { in: inQty, out: outQty, balance: inQty - outQty };
+            });
+
+            return result;
+        }
+
         // ========== RENDER LOGIC ==========
                 // ========== RENDER LOGIC ==========
         function renderBalances() {
             const allocations = managerAllocation.allocations || {};
-            const myAlloc = allocations[currentUser.uid] || { products: {} };
-            const productsData = myAlloc.products || {};
-
-            // 1. Get unique Product IDs from the allocation data
-            let productIds = Object.keys(productsData).map(k => k.replace('Balance', '')).filter((v, i, a) => a.indexOf(v) === i);
+            const targetManagerId = getTargetManagerId();
+            if (!targetManagerId) {
+                balanceBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                emptyState.querySelector('h3').textContent = 'Select a Sales Manager';
+                emptyState.querySelector('p').textContent = 'Choose a Sales Manager above to view and adjust their balance.';
+                document.getElementById('balance-table').style.display = 'none';
+                updateAdjustBtnState();
+                return;
+            }
+            const myAlloc = allocations[targetManagerId] || { products: {} };
+            const stockByProduct = extractManagerStock(myAlloc);
+            const productIds = Object.keys(stockByProduct);
 
             // 2. Sort the Product IDs based on the globalProducts 'order' property
             productIds.sort((a, b) => {
@@ -864,26 +1058,28 @@
                 const product = globalProducts.find(p => p.id === pid);
                 if (!product) return;
 
-                const inQty = productsData[pid + 'IN'] || 0;
-                const outQty = productsData[pid + 'OUT'] || 0;
-                const balance = productsData[pid + 'Balance'] || 0;
+                const inQty = stockByProduct[pid].in;
+                const outQty = stockByProduct[pid].out;
+                const balance = stockByProduct[pid].balance;
                 const currentAdj = pendingAdjustments[pid] !== undefined ? pendingAdjustments[pid] : '';
 
                 if (balance <= 0) return; // Skip if no stock left
 
-                const netClass = getNetworkClass(product.network);
-                const imgSrc = product.image || networkImages[product.network] || 'https://via.placeholder.com/36';
+                const networkName = product.network || '';
+                const netClass = getNetworkClass(networkName);
+                const networkKey = networkName.toLowerCase();
+                const imgSrc = product.productImage || product.image || networkImages[networkKey] || 'https://via.placeholder.com/36';
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>
                         <div class="product-cell">
-                            <div class="product-image-wrap"><img src="${imgSrc}" alt="${escapeHtml(product.name)}"></div>
+                            <div class="product-image-wrap"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name || product.productName || pid)}" onerror="this.onerror=null;this.src='https://via.placeholder.com/36'"></div>
                             <div>
-                                <div class="product-name">${escapeHtml(product.name)}</div>
+                                <div class="product-name">${escapeHtml(product.name || product.productName || pid)}</div>
                                 <div class="product-meta">
-                                    <span class="network-badge ${netClass}">${escapeHtml(product.network)}</span>
-                                    - ₦${product.denomination}
+                                    <span class="network-badge ${netClass}">${escapeHtml(networkName)}</span>
+                                    - ₦${product.denomination || 0}
                                 </div>
                             </div>
                         </div>
@@ -950,11 +1146,21 @@
         }
 
         function getSaleBlockReason() {
-            if (!userStatusReady) return 'Checking your account status...';
-            if (!isAccountActive) return 'Your account is inactive. Contact an administrator.';
-            if (!isSellingActive) return 'Your selling status is inactive. Contact an administrator.';
+            if (!getTargetManagerId()) return 'Select a Sales Manager before adjusting balances.';
+            const subject = isAdminView
+                ? ((getTargetManager() || {}).fullName || 'The selected Sales Manager')
+                : 'Your';
+            if (!userStatusReady) return isAdminView ? 'Checking the selected Sales Manager account status...' : 'Checking your account status...';
+            if (!isAccountActive) return isAdminView
+                ? subject + '\'s account is inactive.'
+                : 'Your account is inactive. Contact an administrator.';
+            if (!isSellingActive) return isAdminView
+                ? subject + ' is not active for selling.'
+                : 'Your selling status is inactive. Contact an administrator.';
             if (!attendanceStatusReady) return 'Checking attendance for the selected date...';
-            if (!hasOpenAttendance) return 'You must be clocked in and not clocked out on the selected date to make a minor sale.';
+            if (!hasOpenAttendance) return isAdminView
+                ? subject + ' must be clocked in and not clocked out on the selected date to make a minor sale.'
+                : 'You must be clocked in and not clocked out on the selected date to make a minor sale.';
             if (!dailyReturnStatusReady) return 'Checking whether the selected date\'s balance was submitted...';
             if (hasDailyReturnRecord) return 'A daily balance record already exists for the selected date. Minor sales are blocked.';
             return '';
@@ -982,6 +1188,11 @@
 
         // ========== COMPLETE SALE LOGIC ==========
         function openConfirmModal() {
+            const targetManager = getTargetManager();
+            if (!targetManager || !targetManager.email) {
+                showToast('The selected Sales Manager does not have a verifiable email address.', 'error');
+                return;
+            }
             let html = '';
             let hasAny = false;
 
@@ -1008,8 +1219,93 @@
 
             if (!hasAny) return;
 
-            confirmSummary.innerHTML = '<p><strong>Sale date:</strong> ' + escapeHtml(currentDate) + '</p>' + html;
+            confirmSummary.innerHTML =
+                '<p><strong>Sales Manager:</strong> ' + escapeHtml(targetManager.fullName || targetManager.email) + '</p>' +
+                '<p><strong>Sale date:</strong> ' + escapeHtml(currentDate) + '</p>' + html;
+            managerAuthEmail.textContent = targetManager.email;
+            managerAuthPassword.value = '';
             confirmModal.style.display = 'flex';
+        }
+
+        function closeConfirmDialog(force) {
+            if (isProcessing && !force) return;
+            confirmModal.style.display = 'none';
+            managerAuthPassword.value = '';
+        }
+
+        async function disposeTemporaryManagerAuth(verification) {
+            if (!verification) return;
+            if (verification.auth && verification.auth.currentUser) {
+                try {
+                    await verification.auth.signOut();
+                } catch (error) {
+                    console.error('[MinorBalance] Could not sign out temporary manager session:', error);
+                }
+            }
+            if (verification.app) {
+                try {
+                    await verification.app.delete();
+                } catch (error) {
+                    console.error('[MinorBalance] Could not dispose temporary manager session:', error);
+                    showToast('The temporary manager session could not be fully cleared.', 'error');
+                }
+            }
+        }
+
+        async function verifySelectedManagerCredentials(targetManager) {
+            const password = managerAuthPassword.value;
+            if (!password) throw new Error('Enter the selected Sales Manager password.');
+
+            let verificationApp = null;
+            let verificationAuth = null;
+            let authenticated = false;
+            try {
+                const managerSnapshot = await window.DB.getUser(targetManager.id).get({ source: 'server' });
+                if (!managerSnapshot.exists) throw new Error('The selected Sales Manager account could not be found.');
+                const latestManager = managerSnapshot.data() || {};
+                const profileEmail = (latestManager.email || '').trim().toLowerCase();
+                const latestEmail = profileEmail || (!isAdminView ? (targetManager.email || '').trim().toLowerCase() : '');
+                const selectedEmail = (targetManager.email || '').trim().toLowerCase();
+                const latestRole = (latestManager[currentSectionRoleKey] || latestManager.role || '').toLowerCase();
+                if (latestRole !== 'sales manager' && latestRole !== 'sales_manager') {
+                    throw new Error('The selected account is no longer a Sales Manager.');
+                }
+                if (!latestEmail || latestEmail !== selectedEmail ||
+                    managerAuthEmail.textContent.trim().toLowerCase() !== latestEmail) {
+                    throw new Error('The selected Sales Manager email changed. Refresh the manager list and try again.');
+                }
+
+                const appName = 'minor-balance-manager-verify-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+                verificationApp = window.firebase.initializeApp(window.firebase.app().options, appName);
+                verificationAuth = verificationApp.auth();
+                await verificationAuth.setPersistence(window.firebase.auth.Auth.Persistence.NONE);
+                const credentialResult = await verificationAuth.signInWithEmailAndPassword(latestEmail, password);
+                const authenticatedUser = credentialResult.user;
+                if (!authenticatedUser ||
+                    authenticatedUser.uid !== targetManager.id ||
+                    (authenticatedUser.email || '').trim().toLowerCase() !== latestEmail) {
+                    throw new Error('The credentials do not match the selected Sales Manager account.');
+                }
+                authenticated = true;
+                return { app: verificationApp, auth: verificationAuth };
+            } catch (error) {
+                const invalidCredentialCodes = [
+                    'auth/invalid-credential',
+                    'auth/invalid-login-credentials',
+                    'auth/wrong-password',
+                    'auth/user-not-found',
+                    'auth/invalid-email'
+                ];
+                if (invalidCredentialCodes.includes(error.code)) {
+                    throw new Error('The password does not match the selected Sales Manager email.');
+                }
+                throw error;
+            } finally {
+                managerAuthPassword.value = '';
+                if (!authenticated && verificationApp) {
+                    await disposeTemporaryManagerAuth({ app: verificationApp, auth: verificationAuth });
+                }
+            }
         }
 
         async function executeAdjustment() {
@@ -1024,11 +1320,23 @@
                 updateAdjustBtnState();
                 return;
             }
+            const targetManager = getTargetManager();
+            if (!targetManager || !targetManager.email) {
+                showToast('The selected Sales Manager does not have a verifiable email address.', 'error');
+                return;
+            }
+            if (!managerAuthPassword.value) {
+                showToast('Enter the selected Sales Manager password to continue.', 'warning');
+                managerAuthPassword.focus();
+                return;
+            }
+            const targetManagerId = targetManager.id;
             isProcessing = true;
             const adjustmentsToSubmit = { ...pendingAdjustments };
             updateSaleDateControl();
-            confirmActionBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            confirmActionBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
             confirmActionBtn.disabled = true;
+            let managerVerification = null;
 
             try {
                 const saleDate = saleDateInput.value || currentDate;
@@ -1045,14 +1353,29 @@
                 if (!window.BackdatingDate.isAllowed(saleDate, latestCheckoutDate, checkoutDateReady)) {
                     throw new Error('Sales cannot be recorded on or before the latest saved checkout date.');
                 }
+                try {
+                    managerVerification = await verifySelectedManagerCredentials(targetManager);
+                } catch (error) {
+                    managerAuthPassword.value = '';
+                    console.error('[MinorBalance] Selected Sales Manager verification failed:', error);
+                    showToast('Sales Manager verification failed: ' + (error.message || error), 'error');
+                    return;
+                }
+                if (getTargetManagerId() !== targetManagerId) {
+                    throw new Error('The selected Sales Manager changed. Review the balance and try again.');
+                }
+                confirmActionBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
                 const saleTimestamp = saleDate === todayDate
                     ? window.DB.serverTimestamp()
                     : new Date(saleDate + 'T12:00:00Z');
-                const attendanceRef = await requireOpenAttendance(saleDate);
-                const staffRef = window.DB.getUser(currentUser.uid);
-                const dailyReturnRef = window.DB.getDailyReturns()
-                    .doc(currentUser.uid + '_' + saleDate);
-                const dailyDocRef = window.DB.getDailySale(currentDate);
+                const primaryAttendanceRef = await requireOpenAttendance(saleDate, targetManagerId);
+                const managerFirestore = managerVerification.app.firestore();
+                const staffRef = managerFirestore.doc(window.DB.getUser(targetManagerId).path);
+                const attendanceRef = managerFirestore.doc(primaryAttendanceRef.path);
+                const dailyReturnRef = managerFirestore.doc(
+                    window.DB.getDailyReturns().doc(targetManagerId + '_' + saleDate).path
+                );
+                const dailyDocRef = managerFirestore.doc(window.DB.getDailySale(currentDate).path);
 
                 let totalRevenue = 0;
 
@@ -1092,6 +1415,7 @@
 
                 const fingerprint = JSON.stringify({
                     date: saleDate,
+                    salesManagerId: targetManagerId,
                     items: saleItems.map(item => ({ id: item.id, quantity: item.quantity })),
                     balances: Object.keys(adjustmentsToSubmit).sort().map(id => ({
                         id: id,
@@ -1103,7 +1427,7 @@
                     currentUser.uid,
                     fingerprint
                 );
-                const saleRef = window.DB.getSaleTransactions().doc(operationId);
+                const saleRef = managerFirestore.doc(window.DB.getSaleTransactions().doc(operationId).path);
                 const saleData = {
                     id: saleRef.id,
                     items: saleItems,
@@ -1113,25 +1437,35 @@
                     volumeDiscount: 0,
                     total: totalRevenue,
                     notes: 'Automated Sale from Minor Balance adjustment',
-                    soldBy: currentStaff?.fullName || currentUser.email,
-                    soldByUid: currentUser.uid,
-                    staffRole: currentStaff?.role || 'staff',
+                    soldBy: targetManager.fullName || targetStaff?.fullName || targetManager.email,
+                    soldByUid: targetManagerId,
+                    staffRole: targetManager.role || targetStaff?.role || 'sales manager',
                     customer: { id: 'walkin', name: 'Walk-in Customer', type: 'customer', customPricing: {} },
                     date: saleDate,
-                    userId: currentUser.uid,
+                    userId: targetManagerId,
                     createdAt: saleTimestamp,
                     updatedAt: window.DB.serverTimestamp()
                 };
 
-                const result = await window.IdempotentTransaction.run(saleRef, saleData, async transaction => {
+                const result = await managerFirestore.runTransaction(async transaction => {
+                    const existingSale = await transaction.get(saleRef);
+                    if (existingSale.exists) return { duplicate: true };
+
                     const staffSnapshot = await transaction.get(staffRef);
-                    if (!staffSnapshot.exists) throw new Error('Your account could not be verified.');
+                    if (!staffSnapshot.exists) throw new Error('The selected Sales Manager account could not be verified.');
                     const latestStaff = staffSnapshot.data() || {};
+                    const latestRole = (latestStaff[currentSectionRoleKey] || latestStaff.role || '').toLowerCase();
+                    const latestStaffEmail = (latestStaff.email || '').trim().toLowerCase();
+                    if ((latestRole !== 'sales manager' && latestRole !== 'sales_manager') ||
+                        (isAdminView && latestStaffEmail !== targetManager.email.trim().toLowerCase()) ||
+                        (!isAdminView && latestStaffEmail && latestStaffEmail !== targetManager.email.trim().toLowerCase())) {
+                        throw new Error('The selected Sales Manager role or email changed. Refresh and try again.');
+                    }
                     if ((latestStaff.status || 'active').toString().toLowerCase() !== 'active') {
-                        throw new Error('Your account is inactive. Contact an administrator.');
+                        throw new Error('The selected Sales Manager account is inactive.');
                     }
                     if ((latestStaff.sellingStatus || 'inactive').toString().toLowerCase() !== 'active') {
-                        throw new Error('Your selling status is inactive. Contact an administrator.');
+                        throw new Error('The selected Sales Manager is not active for selling.');
                     }
 
                     const attendanceSnapshot = await transaction.get(attendanceRef);
@@ -1151,7 +1485,7 @@
 
                     const dailyData = dailySnap.data() || {};
                     const allocations = { ...(dailyData.allocations || {}) };
-                    const myAlloc = allocations[currentUser.uid] || { products: {} };
+                    const myAlloc = allocations[targetManagerId] || { products: {} };
                     const myProducts = { ...(myAlloc.products || {}) };
 
                     saleItems.forEach(item => {
@@ -1165,7 +1499,7 @@
                             (Number(myProducts[item.id + 'OUT']) || 0) + item.quantity;
                     });
 
-                    allocations[currentUser.uid] = {
+                    allocations[targetManagerId] = {
                         ...myAlloc,
                         products: myProducts,
                         updatedAt: new Date().toISOString()
@@ -1174,13 +1508,15 @@
                         allocations: allocations,
                         lastUpdated: window.DB.serverTimestamp()
                     });
+                    transaction.set(saleRef, saleData);
+                    return { duplicate: false };
                 });
                 showToast(result.duplicate
                     ? 'This balance sale was already saved; it was not deducted again.'
                     : 'Balances adjusted and sales completed successfully',
                     result.duplicate ? 'info' : 'success');
                 pendingAdjustments = {};
-                confirmModal.style.display = 'none';
+                closeConfirmDialog(true);
                 saleDateInput.value = '';
                 const todayAfterSale = new Date().toISOString().slice(0, 10);
                 if (currentDate !== todayAfterSale) {
@@ -1204,7 +1540,9 @@
                 showToast('Balance sale could not be confirmed: ' + (err.message || err) +
                     '. Retry the same adjustment to safely check its status.', 'error');
             } finally {
+                await disposeTemporaryManagerAuth(managerVerification);
                 isProcessing = false;
+                managerAuthPassword.value = '';
                 updateSaleDateControl();
                 confirmActionBtn.innerHTML = 'Confirm & Sell';
                 confirmActionBtn.disabled = false;
@@ -1225,8 +1563,10 @@
                     hasReceivedProductsSnapshot = true;
                     globalProducts = [];
                     snapshot.forEach(doc => {
-                        const p = doc.data();
+                        const p = doc.data() || {};
                         p.id = doc.id;
+                        p.image = p.productImage || p.image || '';
+                        p.name = p.name || p.productName || doc.id;
                         globalProducts.push(p);
                     });
                     globalProducts.sort((a, b) => (a.order || 999) - (b.order || 999));
@@ -1383,12 +1723,24 @@
                     setupDailyStockListener();
                     renderBalancesWhenAvailable();
                 });
+                salesManagerSelect.addEventListener('change', () => {
+                    const nextManagerId = salesManagerSelect.value;
+                    if (nextManagerId === selectedManagerId) return;
+                    if (Object.keys(pendingAdjustments).length) {
+                        showToast('Pending adjustments were cleared because the selected Sales Manager changed.', 'info');
+                    }
+                    selectedManagerId = nextManagerId;
+                    targetStaff = salesManagers.find(manager => manager.id === selectedManagerId) || null;
+                    pendingAdjustments = {};
+                    setupSellerEligibilityListeners();
+                    renderBalancesWhenAvailable();
+                });
                 adjustBtn.addEventListener('click', openConfirmModal);
-                closeConfirmModal.addEventListener('click', () => confirmModal.style.display = 'none');
-                cancelConfirmBtn.addEventListener('click', () => confirmModal.style.display = 'none');
+                closeConfirmModal.addEventListener('click', closeConfirmDialog);
+                cancelConfirmBtn.addEventListener('click', closeConfirmDialog);
                 confirmActionBtn.addEventListener('click', executeAdjustment);
                 confirmModal.addEventListener('click', event => {
-                    if (event.target === confirmModal) confirmModal.style.display = 'none';
+                    if (event.target === confirmModal) closeConfirmDialog();
                 });
                 window.addEventListener('online', () => {
                     updateConnectionStatus();
