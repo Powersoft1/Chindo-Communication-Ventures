@@ -191,7 +191,17 @@
                       'project manager': { view: true, add: false,  update: false,  delete: false  },
                     }
            },
-          { name: 'Pricing & Discounts', icon: 'fa-tag',       link: 'pricing-discounts.html',  title: 'Pricing & Discounts', order: 5,
+          { name: 'Minor Balance', icon: 'fa-balance-scale',       link: 'minor-balance.html',  title: 'Minor Balance', order: 5,
+            permissions: {
+                      'project viewer':  { view: true, add: false, update: false, delete: false },
+                      'admin': { view: true, add: true,  update: true,  delete: true  },
+                      'manager': { view: true, add: true,  update: true,  delete: true  },
+                      'ceo': { view: true, add: true, update: true, delete: true },
+                      'general manager': { view: true, add: true, update: true, delete: true },
+                      'project manager': { view: true, add: true,  update: true,  delete: true  },
+                    }
+           },
+          { name: 'Pricing & Discounts', icon: 'fa-tag',       link: 'pricing-discounts.html',  title: 'Pricing & Discounts', order: 6,
             permissions: {
                       'project viewer':  { view: true, add: false, update: false, delete: false },
                       'admin': { view: true, add: true,  update: true,  delete: true  },
@@ -270,6 +280,16 @@
                       'manager': { view: true, add: true,  update: true,  delete: true  },
                       'ceo': { view: true, add: true, update: true, delete: true },
                       'general manager': { view: true, add: true, update: true, delete: true },
+                      'project manager': { view: true, add: true,  update: true,  delete: true  },
+                    }
+           },
+           { name: 'Import Stock Movements', icon: 'fa-file-import',                link: 'import-stock-movements.html', title: 'Import Stock Movements', order: 8,
+            permissions: {
+                      'project viewer':  { view: true, add: false, update: false, delete: false },
+                      'admin': { view: false, add: false,  update: false,  delete: false  },
+                      'manager': { view: false, add: false,  update: false,  delete: false  },
+                      'ceo': { view: false, add: false, update: false, delete: false },
+                      'general manager': { view: false, add: false, update: false, delete: false },
                       'project manager': { view: true, add: true,  update: true,  delete: true  },
                     }
            },
