@@ -77,7 +77,7 @@
         .empty-state h3 { color: var(--text-color); margin-bottom: 6px; }
         .empty-state p { color: var(--text-muted); font-size: 0.9rem; }
 
-        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 60px; color: #fff; font-weight: 500; z-index: 2000; opacity: 0; transition: opacity 0.3s; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 60px; color: #fff; font-weight: 500; z-index: 4000; opacity: 0; transition: opacity 0.3s; }
         .toast.show { opacity: 1; }
         .toast.success { background: var(--success); }
         .toast.error { background: var(--danger); }
@@ -85,12 +85,17 @@
 
         .confirm-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 3000; align-items: center; justify-content: center; padding: 16px; }
         .confirm-modal-overlay.active { display: flex; }
-        .confirm-modal-box { background: var(--card-bg); border-radius: var(--radius-lg); max-width: 460px; width: 100%; box-shadow: var(--shadow-lg); border: 1px solid var(--border-color); overflow: hidden; animation: modalPop 0.2s ease-out; }
+        .confirm-modal-box { background: var(--card-bg); border-radius: var(--radius-lg); max-width: 460px; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border-color); overflow: hidden; animation: modalPop 0.2s ease-out; }
         @keyframes modalPop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .confirm-modal-header { padding: 16px 20px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
         .confirm-modal-header .close-x { cursor: pointer; font-size: 1.2rem; opacity: 0.8; }
         .confirm-modal-header .close-x:hover { opacity: 1; }
-        .confirm-modal-body { padding: 22px; color: var(--text-color); font-size: 0.9rem; line-height: 1.6; }
+        .confirm-modal-body { padding: 22px; color: var(--text-color); font-size: 0.9rem; line-height: 1.6; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .confirm-modal-footer, .confirm-modal-header { flex: 0 0 auto; }
+        .confirm-manager-password { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff !important; color: #000 !important; color-scheme: light; }
+        .manager-selector { display: none; flex-direction: column; gap: 8px; padding: 14px 18px; margin-bottom: 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow); }
+        .manager-selector label { color: var(--text-color); font-size: .85rem; font-weight: 700; }
+        .manager-selector select { width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-color); font: inherit; }
         .confirm-modal-detail { background: var(--bg-color); border-radius: var(--radius-sm); padding: 14px; margin: 14px 0; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 14px; }
         .confirm-modal-detail .detail-image { width: 56px; height: 56px; border-radius: var(--radius-sm); background: var(--card-bg); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
         .confirm-modal-detail .detail-image img { width: 100%; height: 100%; object-fit: contain; }
@@ -186,9 +191,16 @@
                         <div><strong>Read-only mode.</strong> You can view your pending allocations but cannot confirm them.</div>
                     </div>
 
+                    <div class="manager-selector" id="manager-selector">
+                        <label for="sales-manager-select"><i class="fas fa-user-tie"></i> Sales Manager</label>
+                        <select id="sales-manager-select">
+                            <option value="">Select a Sales Manager</option>
+                        </select>
+                    </div>
+
                     <div class="cs-scope-banner" id="cs-scope-banner">
                         <i class="fas fa-user-lock"></i>
-                        <div><strong>Your allocations only.</strong> These are stock allocations assigned to you. Tap <strong>Confirm</strong> to add each one to your stock. No other user can see or confirm these records.</div>
+                        <div id="scope-description"><strong>Your allocations only.</strong> These are stock allocations assigned to you. Tap <strong>Confirm</strong> to add each one to your stock.</div>
                     </div>
 
                     <div class="cs-cache-status" id="cs-cache-status">Loading allocations…</div>
@@ -206,9 +218,9 @@
                 </div>
             </div>
 
-            <div id="toast" class="toast"></div>
         </main>
     </div>
+    <div id="toast" class="toast"></div>
 
     <div id="confirm-modal" class="confirm-modal-overlay">
         <div class="confirm-modal-box">
@@ -244,17 +256,21 @@
     // ============================================================
     // SECURITY MODEL
     // ------------------------------------------------------------
-    // EVERY user (regardless of role) can ONLY:
-    //   1. see   allocations where salesManagerId === their own uid
-    //   2. confirm allocations where salesManagerId === their own uid
-    // Enforced at the query layer AND re-verified inside the transaction.
+    // Sales Managers can only see and confirm their own allocations.
+    // Privileged roles can select a Sales Manager, but must authenticate as
+    // that manager before confirming; transaction ownership is re-verified.
     // ============================================================
     const PAGE_LINK = 'confirm-allocations.html';
+    const PRIVILEGED_ROLES = ['admin', 'project manager', 'manager', 'ceo'];
 
     let currentUser = null;
     let currentAdminDoc = null;
     let effectiveRole = null;
     let currentSection = 'general';
+    let currentSectionRoleKey = 'generalrole';
+    let isAdminView = false;
+    let selectedManagerId = '';
+    let salesManagers = [];
     let menuConfig = null;
     let pageStatuses = null;
     let permissions = null;
@@ -269,6 +285,7 @@
     let isProcessing = false;
     let pendingConfirmRequests = null;
     let requestDataReady = false;
+    let pageListenersStarted = false;
 
     const requestInFlight = new Set();
     const locallyConfirmed = new Set();
@@ -288,6 +305,9 @@
     const contentEl   = document.getElementById('cs-content');
     const readonlyBanner = document.getElementById('cs-readonly-banner');
     const cacheStatusEl = document.getElementById('cs-cache-status');
+    const managerSelector = document.getElementById('manager-selector');
+    const salesManagerSelect = document.getElementById('sales-manager-select');
+    const scopeDescription = document.getElementById('scope-description');
 
     const confirmModal = document.getElementById('confirm-modal');
     const confirmModalBody = document.getElementById('confirm-modal-body');
@@ -375,6 +395,30 @@
         }
         var u = userMap[uid];
         return (u && (u.fullName || u.email)) || uid.substring(0, 8);
+    }
+
+    function getTargetManagerId() {
+        if (isAdminView) return selectedManagerId;
+        return currentUser ? currentUser.uid : '';
+    }
+
+    function getTargetManager() {
+        var targetId = getTargetManagerId();
+        if (!targetId) return null;
+        if (isAdminView) return salesManagers.find(function (manager) { return manager.id === targetId; }) || null;
+        return {
+            id: currentUser.uid,
+            fullName: (currentAdminDoc && currentAdminDoc.fullName) || currentUser.email || 'Sales Manager',
+            email: (currentAdminDoc && currentAdminDoc.email) || currentUser.email || ''
+        };
+    }
+
+    function applyAdminScope() {
+        isAdminView = PRIVILEGED_ROLES.indexOf(effectiveRole) !== -1;
+        managerSelector.style.display = isAdminView ? 'flex' : 'none';
+        scopeDescription.innerHTML = isAdminView
+            ? '<strong>Selected Sales Manager allocations.</strong> Choose a Sales Manager to review and confirm their pending allocations. Their password is required to authorize confirmation.'
+            : '<strong>Your allocations only.</strong> These are stock allocations assigned to you. Tap <strong>Confirm</strong> to add each one to your stock.';
     }
 
     function getTodayStr() {
@@ -535,7 +579,17 @@
                 return;
             }
             currentAdminDoc = userDoc.data() || {};
+            var wasAdminView = isAdminView;
             effectiveRole = resolveEffectiveRole(currentAdminDoc, currentSection).effectiveRole;
+            applyAdminScope();
+            if (wasAdminView !== isAdminView) {
+                selectedManagerId = '';
+                pendingAllocations = [];
+                requestDataReady = false;
+                salesManagerSelect.value = '';
+                if (isAdminView) renderSalesManagerSelect();
+                if (pageListenersStarted) listenToRequests();
+            }
         } catch (error) { console.warn('[ConfirmAlloc] User profile refresh unavailable:', error); }
 
         try {
@@ -635,22 +689,74 @@
                     userMap[doc.id] = {
                         fullName: d.fullName || '',
                         email: d.email || '',
-                        role: d.role || ''
+                        role: d.role || '',
+                        sectionRole: (d[currentSectionRoleKey] || '').toString().toLowerCase().trim(),
+                        sellingStatus: (d.sellingStatus || 'inactive').toString().toLowerCase()
                     };
                 });
+                if (isAdminView) renderSalesManagerSelect();
                 renderRequests();
-            }, function (err) { console.warn('[Users listener]', err); });
+            }, function (err) {
+                console.error('[ConfirmAlloc] Sales Manager list listener failed:', err);
+                if (isAdminView) showToast('Could not load Sales Managers: ' + err.message, 'error');
+            });
+    }
+
+    function renderSalesManagerSelect() {
+        var previousId = selectedManagerId;
+        salesManagers = Object.keys(userMap).map(function (id) {
+            var user = userMap[id];
+            if (user.sectionRole !== 'sales manager' && user.sectionRole !== 'sales_manager') return null;
+            if ((user.role || '').toLowerCase() === 'customer') return null;
+            return {
+                id: id,
+                fullName: user.fullName || 'Unnamed',
+                email: user.email || '',
+                sellingStatus: user.sellingStatus || 'inactive'
+            };
+        }).filter(Boolean);
+        salesManagers.sort(function (a, b) {
+            if (a.sellingStatus === 'active' && b.sellingStatus !== 'active') return -1;
+            if (a.sellingStatus !== 'active' && b.sellingStatus === 'active') return 1;
+            return a.fullName.localeCompare(b.fullName);
+        });
+
+        salesManagerSelect.innerHTML = '<option value="">-- Select Sales Manager --</option>';
+        salesManagers.forEach(function (manager) {
+            var option = document.createElement('option');
+            option.value = manager.id;
+            option.textContent = (manager.sellingStatus === 'active' ? '🟢' : '🔴') + ' ' +
+                manager.fullName + (manager.email ? ' (' + manager.email + ')' : '');
+            salesManagerSelect.appendChild(option);
+        });
+        selectedManagerId = salesManagers.some(function (manager) { return manager.id === previousId; })
+            ? previousId
+            : '';
+        salesManagerSelect.value = selectedManagerId;
+        if (previousId !== selectedManagerId && pageListenersStarted) {
+            pendingAllocations = [];
+            requestDataReady = false;
+            listenToRequests();
+        }
     }
 
     function listenToRequests() {
         if (unsubscribeRequests) unsubscribeRequests();
-        if (!currentUser) return;
+        var targetManagerId = getTargetManagerId();
+        if (!currentUser || !targetManagerId) {
+            pendingAllocations = [];
+            requestDataReady = false;
+            updateCacheStatus('', isAdminView ? 'Select a Sales Manager to view allocations' : 'Waiting for allocation data');
+            renderRequests();
+            return;
+        }
 
         unsubscribeRequests = window.DB.getStockAllocationLogs()
-            .where('salesManagerId', '==', currentUser.uid)
+            .where('salesManagerId', '==', targetManagerId)
             .where('status', '==', 'pending')
             .orderBy('timestamp', 'asc')
             .onSnapshot({ includeMetadataChanges: true }, function (snapshot) {
+                if (getTargetManagerId() !== targetManagerId) return;
                 var fromCache = !!(snapshot.metadata && snapshot.metadata.fromCache);
                 if (snapshot.empty && fromCache && pendingAllocations.length && !navigator.onLine) {
                     requestDataReady = false;
@@ -661,7 +767,7 @@
                 pendingAllocations = [];
                 snapshot.forEach(function (doc) {
                     var data = doc.data() || {};
-                    if (data.salesManagerId !== currentUser.uid) return;
+                    if (data.salesManagerId !== targetManagerId) return;
                     if (locallyConfirmed.has(doc.id)) return;
                     pendingAllocations.push(Object.assign({ id: doc.id }, data));
                 });
@@ -674,6 +780,7 @@
                         : 'Online · allocations synced');
                 renderRequests();
             }, function (err) {
+                if (getTargetManagerId() !== targetManagerId) return;
                 console.error('[Requests listener]', err);
                 requestDataReady = false;
                 updateCacheStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine
@@ -699,7 +806,11 @@
     // ============================================================
     function renderRequests() {
         if (pendingAllocations.length === 0) {
-            listEl.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>All caught up!</h3><p>You have no pending allocations.</p></div>';
+            var emptyTitle = isAdminView && !selectedManagerId ? 'Select a Sales Manager' : 'All caught up!';
+            var emptyMessage = isAdminView && !selectedManagerId
+                ? 'Choose a Sales Manager above to view their pending allocations.'
+                : (isAdminView ? 'The selected Sales Manager has no pending allocations.' : 'You have no pending allocations.');
+            listEl.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>' + emptyTitle + '</h3><p>' + emptyMessage + '</p></div>';
             pendingCountEl.textContent = '0';
             confirmAllBtn.disabled = true;
             confirmAllBtn.title = '';
@@ -779,9 +890,7 @@
             setTimeout(function () {
                 card.remove();
                 if (!listEl.querySelector('.request-card')) {
-                    listEl.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>All caught up!</h3><p>You have no pending allocations.</p></div>';
-                    pendingCountEl.textContent = '0';
-                    confirmAllBtn.disabled = true;
+                    renderRequests();
                 } else {
                     pendingCountEl.textContent = String(listEl.querySelectorAll('.request-card').length);
                 }
@@ -799,13 +908,19 @@
             return;
         }
 
-        var ownReqs = reqs.filter(function (r) { return r.salesManagerId === currentUser.uid; });
+        var targetManager = getTargetManager();
+        var targetManagerId = getTargetManagerId();
+        if (!targetManagerId || (isAdminView && (!targetManager || !targetManager.email))) {
+            showToast('Select a Sales Manager with a verifiable email address.', 'error');
+            return;
+        }
+        var ownReqs = reqs.filter(function (r) { return r.salesManagerId === targetManagerId; });
         if (ownReqs.length === 0) {
-            showToast('You can only confirm your own allocations', 'error');
+            showToast(isAdminView ? 'These allocations do not belong to the selected Sales Manager.' : 'You can only confirm your own allocations.', 'error');
             return;
         }
         if (ownReqs.length !== reqs.length) {
-            showToast('Some allocations were not yours and were skipped', 'warning');
+            showToast('Allocations not belonging to the selected Sales Manager were skipped.', 'warning');
         }
         if (ownReqs.some(function (req) { return !isRequestConfirmable(req); })) {
             showToast('Future-dated or unauthorized backdated allocations cannot be confirmed.', 'warning');
@@ -816,10 +931,12 @@
         var isBulk = ownReqs.length > 1;
         var totalQty = ownReqs.reduce(function (sum, r) { return sum + (r.quantityAllocated || 0); }, 0);
 
-        var confirmerName = (currentAdminDoc && currentAdminDoc.fullName) || currentUser.email || 'You';
+        var confirmerName = isAdminView
+            ? (targetManager.fullName || targetManager.email)
+            : ((currentAdminDoc && currentAdminDoc.fullName) || currentUser.email || 'You');
 
         var bodyHTML =
-            '<p>Are you sure you want to confirm ' + (isBulk ? 'these <strong>' + ownReqs.length + '</strong> allocations' : 'this allocation') + '? <br><small style="color:var(--text-muted)">The quantity will be added to your stock balance immediately.</small></p>' +
+            '<p>Are you sure you want to confirm ' + (isBulk ? 'these <strong>' + ownReqs.length + '</strong> allocations' : 'this allocation') + '? <br><small style="color:var(--text-muted)">The quantity will be added to ' + (isAdminView ? 'the selected Sales Manager' : 'your') + ' stock balance immediately.</small></p>' +
             '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(46,204,113,.06);border:1px solid rgba(46,204,113,.2);border-radius:8px;margin-bottom:14px;">' +
                 '<span class="confirmed-by-chip"><i class="fas fa-check-circle"></i> Confirmed By</span>' +
                 '<strong style="color:var(--text-color);font-size:0.9rem;">' + escapeHtml(confirmerName) + '</strong>' +
@@ -855,17 +972,103 @@
                 '</div>';
         }
 
+        if (isAdminView) {
+            bodyHTML += '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);">' +
+                '<p>Verify the selected Sales Manager to authorize this confirmation:</p>' +
+                '<p><strong>Email:</strong> ' + escapeHtml(targetManager.email) + '</p>' +
+                '<label for="confirm-manager-password" style="display:block;margin-bottom:6px;font-weight:700;">Sales Manager password</label>' +
+                '<input class="confirm-manager-password" type="password" id="confirm-manager-password" autocomplete="off" required>' +
+                '</div>';
+        }
+
         confirmModalBody.innerHTML = bodyHTML;
         confirmModalOk.classList.remove('loading');
         confirmModalOk.disabled = false;
         confirmModal.classList.add('active');
     }
 
-    function closeConfirmModal() {
+    function closeConfirmModal(force) {
+        if (isProcessing && !force) return;
+        var passwordInput = confirmModalBody.querySelector('#confirm-manager-password');
+        if (passwordInput) passwordInput.value = '';
         confirmModal.classList.remove('active');
         confirmModalOk.classList.remove('loading');
         confirmModalOk.disabled = false;
         pendingConfirmRequests = null;
+    }
+
+    async function disposeTemporaryManagerAuth(verification) {
+        if (!verification) return;
+        if (verification.auth && verification.auth.currentUser) {
+            try {
+                await verification.auth.signOut();
+            } catch (error) {
+                console.error('[ConfirmAlloc] Could not sign out temporary manager session:', error);
+            }
+        }
+        if (verification.app) {
+            try {
+                await verification.app.delete();
+            } catch (error) {
+                console.error('[ConfirmAlloc] Could not dispose temporary manager session:', error);
+                showToast('The temporary Sales Manager session could not be fully cleared.', 'error');
+            }
+        }
+    }
+
+    async function verifyManagerCredentials(targetManager) {
+        var passwordInput = confirmModalBody.querySelector('#confirm-manager-password');
+        if (!passwordInput || !passwordInput.value) throw new Error('Enter the selected Sales Manager password.');
+
+        var password = passwordInput.value;
+        var verificationApp = null;
+        var verificationAuth = null;
+        var authenticated = false;
+        try {
+            var managerSnapshot = await window.DB.getUser(targetManager.id).get({ source: 'server' });
+            if (!managerSnapshot.exists) throw new Error('The selected Sales Manager account could not be found.');
+            var latestManager = managerSnapshot.data() || {};
+            var latestEmail = (latestManager.email || '').trim().toLowerCase();
+            var selectedEmail = (targetManager.email || '').trim().toLowerCase();
+            var latestRole = (latestManager[currentSectionRoleKey] || latestManager.role || '').toString().toLowerCase().trim();
+            if (latestRole !== 'sales manager' && latestRole !== 'sales_manager') {
+                throw new Error('The selected account is no longer a Sales Manager.');
+            }
+            if (!latestEmail || latestEmail !== selectedEmail) {
+                throw new Error('The selected Sales Manager email changed. Refresh the manager list and try again.');
+            }
+
+            var appName = 'confirm-allocations-manager-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+            verificationApp = window.firebase.initializeApp(window.firebase.app().options, appName);
+            verificationAuth = verificationApp.auth();
+            await verificationAuth.setPersistence(window.firebase.auth.Auth.Persistence.NONE);
+            var credentialResult = await verificationAuth.signInWithEmailAndPassword(latestEmail, password);
+            var authenticatedUser = credentialResult.user;
+            if (!authenticatedUser ||
+                authenticatedUser.uid !== targetManager.id ||
+                (authenticatedUser.email || '').trim().toLowerCase() !== latestEmail) {
+                throw new Error('The credentials do not match the selected Sales Manager account.');
+            }
+            authenticated = true;
+            return { app: verificationApp, auth: verificationAuth };
+        } catch (error) {
+            var invalidCredentialCodes = [
+                'auth/invalid-credential',
+                'auth/invalid-login-credentials',
+                'auth/wrong-password',
+                'auth/user-not-found',
+                'auth/invalid-email'
+            ];
+            if (invalidCredentialCodes.indexOf(error.code) !== -1) {
+                throw new Error('The password does not match the selected Sales Manager email.');
+            }
+            throw error;
+        } finally {
+            passwordInput.value = '';
+            if (!authenticated && verificationApp) {
+                await disposeTemporaryManagerAuth({ app: verificationApp, auth: verificationAuth });
+            }
+        }
     }
 
     // ============================================================
@@ -882,9 +1085,15 @@
         return;
     }
 
-    var ownReqs = reqs.filter(function (r) { return r.salesManagerId === currentUser.uid; });
+    var targetManagerId = getTargetManagerId();
+    var targetManager = getTargetManager();
+    if (!targetManagerId || !targetManager) {
+        showToast('Select a Sales Manager before confirming allocations.', 'warning');
+        return;
+    }
+    var ownReqs = reqs.filter(function (r) { return r.salesManagerId === targetManagerId; });
     if (ownReqs.length === 0) {
-        showToast('You can only confirm your own allocations', 'error');
+        showToast(isAdminView ? 'These allocations do not belong to the selected Sales Manager.' : 'You can only confirm your own allocations.', 'error');
         return;
     }
     if (ownReqs.some(function (req) { return !isRequestConfirmable(req); })) {
@@ -900,7 +1109,15 @@
         confirmAllBtn.disabled = true;
     }
 
+    var managerVerification = null;
     try {
+        if (isAdminView) {
+            managerVerification = await verifyManagerCredentials(targetManager);
+            if (getTargetManagerId() !== targetManagerId) {
+                throw new Error('The selected Sales Manager changed. Review the allocations and try again.');
+            }
+        }
+
         // Group by date so one dailyDoc read/write per date
         var groups = {};
         ownReqs.forEach(function (req) {
@@ -910,12 +1127,20 @@
             groups[date].reqs.push(req);
         });
 
-        var confirmerName = (currentAdminDoc && currentAdminDoc.fullName) || currentUser.email || '';
-        var confirmerUid = currentUser.uid;
+        var confirmerName = targetManager.fullName || targetManager.email || 'Sales Manager';
+        var confirmerUid = targetManagerId;
+        var confirmationFields = {
+            confirmedAt: window.DB.serverTimestamp(),
+            confirmedBy: confirmerUid,
+            confirmedByName: confirmerName
+        };
+        var transactionFirestore = managerVerification
+            ? managerVerification.app.firestore()
+            : window.DB._firestore;
 
         console.log('[ConfirmAlloc] Starting transaction for', ownReqs.length, 'allocation(s). Confirmer:', confirmerName);
 
-        await window.DB._firestore.runTransaction(async function (tx) {
+        await transactionFirestore.runTransaction(async function (tx) {
             // ==========================================================
             // PHASE 1: ALL READS
             // ==========================================================
@@ -923,7 +1148,7 @@
             var logSnaps = [];
             for (var i = 0; i < ownReqs.length; i++) {
                 var r = ownReqs[i];
-                var ref = window.DB.getStockAllocationLog(r.id);
+                var ref = transactionFirestore.doc(window.DB.getStockAllocationLog(r.id).path);
                 var snap = await tx.get(ref);
                 logSnaps.push({ req: r, ref: ref, snap: snap });
             }
@@ -931,7 +1156,7 @@
             // 1b. Read every daily doc (one per distinct date)
             var dailySnaps = {};
             for (var date in groups) {
-                var dailyRef = window.DB.getDailySale(date);
+                var dailyRef = transactionFirestore.doc(window.DB.getDailySale(date).path);
                 dailySnaps[date] = { ref: dailyRef, snap: await tx.get(dailyRef) };
             }
 
@@ -943,7 +1168,7 @@
                 var logData = entry.snap.exists ? (entry.snap.data() || {}) : null;
                 var movementId = logData && logData.movementId;
                 if (!movementId) continue;
-                var mvRef = window.DB.getStockMovement(movementId);
+                var mvRef = transactionFirestore.doc(window.DB.getStockMovement(movementId).path);
                 var mvSnap = await tx.get(mvRef);
                 movementSnaps.push({ ref: mvRef, snap: mvSnap, logReq: entry.req, logSnap: entry.snap });
             }
@@ -953,7 +1178,7 @@
                 var e = logSnaps[j];
                 var data = e.snap.exists ? (e.snap.data() || {}) : null;
                 if (!data) throw new Error('Allocation record no longer exists');
-                if (data.salesManagerId !== confirmerUid) throw new Error('Allocation does not belong to you');
+                if (data.salesManagerId !== targetManagerId) throw new Error('Allocation does not belong to the selected Sales Manager');
                 if (data.status !== 'pending') throw new Error('Allocation already processed');
                 if (!isRequestConfirmable(data)) throw new Error('Future-dated or unauthorized backdated allocation.');
             }
@@ -964,24 +1189,14 @@
             // 2a. Mark each log completed + record confirmer
             for (var k = 0; k < logSnaps.length; k++) {
                 var le = logSnaps[k];
-                tx.update(le.ref, {
-                    status: 'completed',
-                    confirmedAt: window.DB.serverTimestamp(),
-                    confirmedBy: confirmerUid,
-                    confirmedByName: confirmerName
-                });
+                tx.update(le.ref, Object.assign({ status: 'completed' }, confirmationFields));
             }
 
             // 2b. Mark each linked stock movement with the confirmer too
             for (var n = 0; n < movementSnaps.length; n++) {
                 var mv = movementSnaps[n];
                 if (!mv.snap.exists) continue; // movement deleted — skip silently
-                tx.update(mv.ref, {
-                    status: 'completed',
-                    confirmedAt: window.DB.serverTimestamp(),
-                    confirmedBy: confirmerUid,
-                    confirmedByName: confirmerName
-                });
+                tx.update(mv.ref, Object.assign({ status: 'completed' }, confirmationFields));
             }
 
             // 2c. Update each daily doc (seller balance)
@@ -1030,20 +1245,24 @@
             removeCardFromList(r.id);
         });
         pendingAllocations = pendingAllocations.filter(function (p) { return !locallyConfirmed.has(p.id); });
+        closeConfirmModal(true);
 
         showToast(
             ownReqs.length === 1
-                ? 'Allocation confirmed — stock added to your balance'
-                : ownReqs.length + ' allocations confirmed — stock added to your balance',
+                ? 'Allocation confirmed — stock added to ' + (isAdminView ? targetManager.fullName + '\'s' : 'your') + ' balance'
+                : ownReqs.length + ' allocations confirmed — stock added to ' + (isAdminView ? targetManager.fullName + '\'s' : 'your') + ' balance',
             'success'
         );
     } catch (err) {
         console.error('[ConfirmAlloc] transaction failed:', err);
         ownReqs.forEach(function (r) { requestInFlight.delete(r.id); });
-        showToast('Failed to confirm: ' + (err.message || err), 'error');
+        showToast((isAdminView ? 'Sales Manager verification or confirmation failed: ' : 'Failed to confirm: ') + (err.message || err), 'error');
     } finally {
+        await disposeTemporaryManagerAuth(managerVerification);
         isProcessing = false;
         confirmAllBtn.classList.remove('loading');
+        confirmModalOk.classList.remove('loading');
+        confirmModalOk.disabled = false;
         renderRequests();
     }
 }
@@ -1058,19 +1277,27 @@
 
         confirmModalOk.classList.add('loading');
         confirmModalOk.disabled = true;
-
-        var captured = reqs;
-        setTimeout(function () {
-            closeConfirmModal();
-            executeConfirm(captured).catch(function (err) {
-                console.error('[ConfirmAlloc] Unhandled:', err);
-            });
-        }, 220);
+        executeConfirm(reqs).catch(function (err) {
+            console.error('[ConfirmAlloc] Unhandled:', err);
+        }).finally(function () {
+            confirmModalOk.classList.remove('loading');
+            if (confirmModal.classList.contains('active')) confirmModalOk.disabled = false;
+        });
     });
 
     confirmModalCancel.addEventListener('click', closeConfirmModal);
     confirmModalClose.addEventListener('click', closeConfirmModal);
     confirmModal.addEventListener('click', function (e) { if (e.target === confirmModal) closeConfirmModal(); });
+
+    salesManagerSelect.addEventListener('change', function () {
+        if (!isAdminView || salesManagerSelect.value === selectedManagerId) return;
+        if (pendingConfirmRequests && confirmModal.classList.contains('active')) closeConfirmModal();
+        selectedManagerId = salesManagerSelect.value;
+        pendingAllocations = [];
+        requestDataReady = false;
+        locallyConfirmed.clear();
+        listenToRequests();
+    });
 
     confirmAllBtn.addEventListener('click', function () {
         if (pendingAllocations.length > 0 && !isViewOnly && !isProcessing) {
@@ -1101,11 +1328,13 @@
                 var authData = JSON.parse(localStorage.getItem('authData') || '{}');
                 currentSection = authData.section || 'general';
             } catch (e) { currentSection = 'general'; }
+            currentSectionRoleKey = currentSection.replace(/\s+/g, '').replace(/[^\w]/g, '').toLowerCase() + 'role';
 
             currentAdminDoc = await loadCurrentAdminDoc(user);
 
             var roleInfo = resolveEffectiveRole(currentAdminDoc, currentSection);
             effectiveRole = roleInfo.effectiveRole;
+            applyAdminScope();
 
             await Promise.all([loadMenuConfig(), loadPageStatuses()]);
 
@@ -1122,6 +1351,7 @@
             renderRequests();
 
             listenToProducts();
+            pageListenersStarted = true;
             listenToUsers();
             listenToRequests();
             if (navigator.onLine) refreshAccessFromServer(user);
