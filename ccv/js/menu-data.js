@@ -141,7 +141,7 @@
             ] },
 
       { id: 'sales_management', icon: 'fa-cart-flatbed', label: 'Sales', tabs: [
-          { name: 'Sales',              icon: 'fa-chart-line', link: 'admin-sales.html',              title: 'Sales',              order: 1, 
+          { name: 'Sales',              icon: 'fa-chart-line', link: 'sales.html',              title: 'Sales',              order: 1, 
           permissions: {
                       'project viewer':  { view: true, add: false, update: false, delete: false },
                       'admin': { view: true, add: true,  update: true,  delete: true  },
