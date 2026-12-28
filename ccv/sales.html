@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Sell Recharge Cards - Minor Sales</title>
+    <title>Admin Sales - Sell Directly from Inventory</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <style>
@@ -18,32 +18,12 @@
         
         .badge-admin { font-size: 0.72rem; background: rgba(220, 38, 38, 0.12); color: var(--primary); padding: 5px 12px; border-radius: 60px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; }
         .badge-readonly { background: rgba(243, 156, 18, 0.14); color: var(--warning); }
-        .badge-warning { background: rgba(231, 76, 60, 0.15); color: var(--danger); }
 
         .readonly-banner { background: linear-gradient(135deg, rgba(243,156,18,0.12), rgba(217,119,6,0.12)); border: 1px solid rgba(243,156,18,0.3); border-left: 4px solid var(--warning); color: var(--text-color); padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 20px; display: none; align-items: center; gap: 12px; font-size: 0.88rem; }
         .readonly-banner.active { display: flex; }
         .readonly-banner i { color: var(--warning); font-size: 1.3rem; flex-shrink: 0; }
 
-        /* Block reason banner (shown when Complete Sale is disabled) */
-        .block-reason-banner {
-            background: linear-gradient(135deg, rgba(231,76,60,0.12), rgba(192,57,43,0.12));
-            border: 1px solid rgba(231,76,60,0.3);
-            border-left: 4px solid var(--danger);
-            color: var(--text-color);
-            padding: 12px 16px;
-            border-radius: var(--radius-md);
-            margin-bottom: 12px;
-            display: none;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 0.85rem;
-            line-height: 1.5;
-        }
-        .block-reason-banner.active { display: flex; }
-        .block-reason-banner i { color: var(--danger); font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-        .block-reason-banner strong { color: var(--danger); font-weight: 800; }
-
-        /* Products Grid */
+        /* Products Grid (Default) */
         .search-filter { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
         .search-box { position: relative; flex: 1; min-width: 250px; max-width: 400px; }
         .search-box input { width: 100%; padding: 10px 15px 10px 40px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 14px; background: var(--input-bg); color: #000; transition: var(--transition); font-family: inherit; }
@@ -167,17 +147,41 @@
         .toast-message.warning { background: var(--warning); color: #201414; }
         .toast-message.info { background: var(--info); }
 
+        .sale-stats-overlay { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .62); }
+        .sale-stats-overlay.active { display: flex; }
+        .sale-stats-card { display: flex; flex-direction: column; width: 100%; max-width: 460px; max-height: 90vh; overflow: hidden; color: var(--text-color); background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+        .sale-stats-header { padding: 20px; color: #fff; text-align: center; background: linear-gradient(135deg, #16a34a, #15803d); }
+        .sale-stats-header .success-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 1.6rem; }
+        .sale-stats-header h2 { margin: 0; font-size: 1.2rem; }
+        .sale-stats-header p { margin: 5px 0 0; font-size: .8rem; opacity: .9; }
+        .sale-stats-body { padding: 18px; overflow-y: auto; }
+        .sale-stats-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 16px; }
+        .sale-stats-item { padding: 11px; text-align: center; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        .sale-stats-item .label { margin-bottom: 4px; color: var(--text-muted); font-size: .66rem; font-weight: 700; text-transform: uppercase; }
+        .sale-stats-item .value { color: var(--text-color); font-size: 1rem; font-weight: 800; }
+        .sale-stats-item.profit .value { color: var(--success); }
+        .sale-stats-section-title { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--text-muted); font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+        .sale-stats-items-list { max-height: 220px; overflow-y: auto; margin-bottom: 4px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        .sale-stats-line-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-bottom: 1px solid var(--border-color); font-size: .8rem; }
+        .sale-stats-line-item:last-child { border-bottom: 0; }
+        .sale-stats-line-item .item-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .sale-stats-line-item .item-name { overflow: hidden; color: var(--text-color); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .sale-stats-line-item .item-qty { color: var(--text-muted); font-size: .7rem; }
+        .sale-stats-line-item .item-total { color: var(--text-color); font-weight: 700; white-space: nowrap; }
+        .sale-stats-footer { padding: 14px 18px; border-top: 1px solid var(--border-color); }
+        .sale-stats-footer button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 11px; color: #fff; background: var(--primary); border: 0; border-radius: var(--radius-md); font: inherit; font-weight: 700; cursor: pointer; }
+
         .realtime-status { position: fixed; bottom: 20px; left: 20px; background: var(--card-bg); padding: 6px 12px; border-radius: 20px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px; font-size: 11px; z-index: 1000; border: 1px solid var(--border-color); }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--success); animation: pulse 1.5s infinite; }
         .status-dot.offline { background-color: var(--danger); animation: none; }
         @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
 
-        .minor-gate { max-width: 620px; margin: 60px auto; text-align: center; background: var(--card-bg); border-radius: 20px; padding: 44px 32px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
-        .minor-gate .minor-gate-icon { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: #fff; }
-        .minor-gate.timed-out .minor-gate-icon { display: none; }
-        .minor-gate h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; color: var(--text-color); }
-        .minor-gate p { margin: 0 0 20px; color: var(--text-muted); font-size: .9rem; line-height: 1.6; }
-        .minor-gate .minor-gate-reason { padding: 12px 16px; border-radius: 10px; background: rgba(220,38,38,.06); border-left: 4px solid #dc2626; text-align: left; font-size: .82rem; color: var(--text-color); margin-bottom: 20px; }
+        .pos-gate { max-width: 620px; margin: 60px auto; text-align: center; background: var(--card-bg); border-radius: 20px; padding: 44px 32px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .pos-gate .pos-gate-icon { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: #fff; }
+        .pos-gate.timed-out .pos-gate-icon { display: none; }
+        .pos-gate h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; color: var(--text-color); }
+        .pos-gate p { margin: 0 0 20px; color: var(--text-muted); font-size: .9rem; line-height: 1.6; }
+        .pos-gate .pos-gate-reason { padding: 12px 16px; border-radius: 10px; background: rgba(220,38,38,.06); border-left: 4px solid #dc2626; text-align: left; font-size: .82rem; color: var(--text-color); margin-bottom: 20px; }
 
         body.dark-mode .search-box input, body.dark-mode .cart-item-quantity input, body.dark-mode .custom-select-trigger { background: #ffffff !important; color: #000000 !important; }
 
@@ -315,25 +319,25 @@
     <div class="app-container" id="app-container">
         <main class="main-content">
             
-            <div id="minor-init-loading" class="minor-gate">
-                <div class="minor-gate-icon" style="background: linear-gradient(135deg, #dc2626, #7f1d1d);">
+            <div id="pos-init-loading" class="pos-gate">
+                <div class="pos-gate-icon" style="background: linear-gradient(135deg, #dc2626, #7f1d1d);">
                     <i class="fas fa-spinner fa-spin"></i>
                 </div>
                 <h2>Loading...</h2>
                 <p>Checking permissions and page status</p>
             </div>
 
-            <div id="minor-gate" class="minor-gate" style="display: none;">
-                <div class="minor-gate-icon" id="minor-gate-icon"></div>
-                <h2 id="minor-gate-title"></h2>
-                <p id="minor-gate-message"></p>
-                <div class="minor-gate-reason" id="minor-gate-reason" style="display: none;"></div>
+            <div id="pos-gate" class="pos-gate" style="display: none;">
+                <div class="pos-gate-icon" id="pos-gate-icon"></div>
+                <h2 id="pos-gate-title"></h2>
+                <p id="pos-gate-message"></p>
+                <div class="pos-gate-reason" id="pos-gate-reason" style="display: none;"></div>
                 <a href="dashboard-menu.html" target="_top" class="btn btn-primary" style="display: inline-flex; color:#fff;">
                     <i class="fas fa-arrow-left"></i> Back to Dashboard
                 </a>
             </div>
 
-            <div class="page-wrapper" id="minor-content" style="display: none;">
+            <div class="page-wrapper" id="pos-content" style="display: none;">
                 <div class="loading-overlay" id="loading-overlay">
                     <div class="loading-spinner"></div>
                 </div>
@@ -346,15 +350,9 @@
                 <div class="container">
                     <div class="page-header-flex">
                         <h1>
-                            <i class="fas fa-cash-register"></i> Sell Recharge Cards
-                            <span class="badge-admin" id="role-badge"><i class="fas fa-user-tie"></i> Sales Manager</span>
+                            <i class="fas fa-cash-register"></i> Admin Sales
+                            <span class="badge-admin" id="role-badge"><i class="fas fa-user-tie"></i> Admin</span>
                         </h1>
-                    </div>
-
-                    <div id="sale-date-control" style="display:none; margin-bottom:16px; padding:14px 18px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:var(--card-bg);">
-                        <label for="sale-date" style="display:block; margin-bottom:6px; color:var(--text-color); font-weight:600;">Sale date</label>
-                        <input type="date" id="sale-date" disabled style="padding:9px 12px; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--input-bg); color:var(--text-color); font:inherit;">
-                        <div id="sale-date-help" style="margin-top:6px; color:var(--text-muted); font-size:.8rem;">Select the business date for sales.</div>
                     </div>
 
                     <div class="readonly-banner" id="readonly-banner">
@@ -423,12 +421,6 @@
                             <span id="cart-discount" style="color: var(--danger);">-₦0.00</span>
                         </div>
 
-                        <!-- Block reason banner -->
-                        <div class="block-reason-banner" id="block-reason-banner">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <div id="block-reason-text"></div>
-                        </div>
-
                         <div class="customer-selector">
                             <label><i class="fas fa-user"></i> Customer</label>
                             <div class="custom-select-container">
@@ -481,6 +473,12 @@
                             <textarea id="sale-notes" style="width:100%; padding:6px; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--input-bg); color:#000; font-family:inherit; font-size:0.8rem; resize:vertical;" placeholder="Notes..." rows="1" maxlength="500"></textarea>
                             <div style="text-align:right; font-size:0.65rem; color:var(--text-muted); margin-top:2px;" id="char-remaining">500 left</div>
                         </div>
+
+                        <div class="customer-selector" id="sale-date-selector" style="display:none;">
+                            <label for="sale-date">Sale Date (Optional)</label>
+                            <input type="date" id="sale-date" disabled style="width:100%; box-sizing:border-box; padding:7px; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--input-bg); color:var(--text-color); font-family:inherit;">
+                            <div id="sale-date-help" style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">Select a past date to backdate this sale. Leave blank to use the server timestamp.</div>
+                        </div>
                         
                         <button id="checkout-btn" class="checkout-btn" disabled>
                             <i class="fas fa-credit-card"></i> 
@@ -490,6 +488,19 @@
                 </div>
             </div>
             <div id="toast" class="toast-message"></div>
+            <div class="sale-stats-overlay" id="sale-stats-overlay" aria-hidden="true">
+                <section class="sale-stats-card" role="dialog" aria-modal="true" aria-labelledby="sale-stats-title" aria-describedby="sale-stats-subtitle">
+                    <div class="sale-stats-header">
+                        <div class="success-icon"><i class="fas fa-check"></i></div>
+                        <h2 id="sale-stats-title">Sale Completed!</h2>
+                        <p id="sale-stats-subtitle">Transaction saved successfully</p>
+                    </div>
+                    <div class="sale-stats-body" id="sale-stats-body"></div>
+                    <div class="sale-stats-footer">
+                        <button id="close-sale-stats-btn" type="button"><i class="fas fa-check-circle"></i> Great, Continue</button>
+                    </div>
+                </section>
+            </div>
 
         </main>
     </div>
@@ -517,6 +528,12 @@
         let currentSection = 'general';
         let currentSectionRoleKey = 'generalrole';
         let isReadOnly = false;
+        let isProcessingSale = false;
+        let productDisplayMode = 'grid';
+        let allowBackdating = true;
+        let backdatingSettingsReady = false;
+        let latestCheckoutDate = '';
+        let checkoutDateReady = false;
 
         let menuConfig = null;
         let pageStatuses = null;
@@ -525,15 +542,7 @@
         let cart = [];
         let currentSearchTerm = '';
         let currentCategory = 'all';
-        let backdatingSettingsReady = false;
-        let salesSettings = {
-            salesOrderPermission: 'none',
-            salesSellingDiscountEnabled: false,
-            allowBackdating: true
-        };
         let discountRules = {};
-        let currentDailyStock = {};
-        let currentDate = new Date().toISOString().split('T')[0];
         let customers = [];
         
         let selectedCustomer = { 
@@ -547,27 +556,16 @@
 
         let globalProducts = [];
 
-        let isAccountActive = true;
-        let isSellingActive = true;
-        let isDiscountAllowed = false;
-        let userStatusReason = '';
-        let isProcessingSale = false;
-        let productDisplayMode = 'grid';
-
         let productsListener = null;
         let discountRulesListener = null;
         let salesSettingsListener = null;
         let checkoutDateListener = null;
-        let latestCheckoutDate = '';
-        let checkoutDateReady = false;
         let customersListener = null;
-        let dailyStockListener = null;
-        let userDataListener = null;
         let hasReceivedProductsSnapshot = false;
-        let productsLoadingTimer = null;
-        let initLoadingTimer = null;
         let pageInitialized = false;
         let dataListenersStarted = false;
+        let initLoadingTimer = null;
+        let productsLoadingTimer = null;
 
         const networkImages = {
             mtn: "https://blogger.googleusercontent.com/img/b/R29v2xl/AVvXsEhL5cW0gtxBm6tr7tN055e7p3I-wRY9lNP0RqftFYtXLUVaN5aB9DUrCC16gsX12WvkmwQ0v8jo9t6F6aXqEo3T2tBCAtbskp4Ij3yfFwbilkNvZV-iQ6Owv1X4AdqTeiVEyj3oO5IEI7jaAMP-bVhORhi3nBXtXTqkR8NctIB6OFUea6O0jmPV31-5tp0/s225/download.png",
@@ -588,19 +586,21 @@
         const cartTotal = document.getElementById('cart-total');
         const cartCountBadge = document.getElementById('cart-count-badge');
         const saleNotes = document.getElementById('sale-notes');
-        const saleDateControl = document.getElementById('sale-date-control');
         const saleDateInput = document.getElementById('sale-date');
+        const saleDateSelector = document.getElementById('sale-date-selector');
         const saleDateHelp = document.getElementById('sale-date-help');
         const charRemaining = document.getElementById('char-remaining');
         const checkoutBtn = document.getElementById('checkout-btn');
         const toast = document.getElementById('toast');
+        const saleStatsOverlay = document.getElementById('sale-stats-overlay');
+        const saleStatsSubtitle = document.getElementById('sale-stats-subtitle');
+        const saleStatsBody = document.getElementById('sale-stats-body');
+        const closeSaleStatsBtn = document.getElementById('close-sale-stats-btn');
         const loadingOverlay = document.getElementById('loading-overlay');
         const discountBreakdown = document.getElementById('discount-breakdown');
         const statusDot = document.getElementById('status-dot');
         const statusText = document.getElementById('status-text');
-        const blockReasonBanner = document.getElementById('block-reason-banner');
-        const blockReasonText = document.getElementById('block-reason-text');
-
+        
         const customPricingSection = document.getElementById('custom-pricing-section');
         const priceInputs = {
             mtn: document.getElementById('custom-price-mtn'),
@@ -609,13 +609,13 @@
             '9mobile': document.getElementById('custom-price-9mobile')
         };
 
-        const initLoading = document.getElementById('minor-init-loading');
-        const gateEl      = document.getElementById('minor-gate');
-        const gateIcon    = document.getElementById('minor-gate-icon');
-        const gateTitle   = document.getElementById('minor-gate-title');
-        const gateMessage = document.getElementById('minor-gate-message');
-        const gateReason  = document.getElementById('minor-gate-reason');
-        const contentEl   = document.getElementById('minor-content');
+        const initLoading = document.getElementById('pos-init-loading');
+        const gateEl      = document.getElementById('pos-gate');
+        const gateIcon    = document.getElementById('pos-gate-icon');
+        const gateTitle   = document.getElementById('pos-gate-title');
+        const gateMessage = document.getElementById('pos-gate-message');
+        const gateReason  = document.getElementById('pos-gate-reason');
+        const contentEl   = document.getElementById('pos-content');
         const readonlyBanner = document.getElementById('readonly-banner');
         const roleBadge = document.getElementById('role-badge');
 
@@ -630,7 +630,23 @@
 
         function formatCurrency(amount) {
             if (isNaN(amount)) return '₦0.00';
-            return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format(amount);
+            return new Intl.NumberFormat('en-NG', {
+                style: 'currency',
+                currency: 'NGN',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function roundCurrency(amount) {
+            return Math.round((Number(amount) + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatDateInputValue(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         }
 
         function escapeHtml(str) {
@@ -641,6 +657,9 @@
                 if (m === '>') return '&gt;';
                 return m;
             });
+            if (checkoutDateListener) {
+                try { checkoutDateListener(); } catch (error) { console.warn('[AdminSales] Checkout date listener cleanup failed:', error); }
+            }
         }
 
         function getInitials(name) {
@@ -661,35 +680,11 @@
             });
         }
 
-        function clearLegacySalesCache() {
-            try {
-                const keys = [];
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key && key.indexOf('sales_cache_') === 0) keys.push(key);
-                }
-                keys.forEach(key => localStorage.removeItem(key));
-            } catch (error) {
-                console.warn('[Sales] Could not clear legacy local cache:', error.message || error);
-            }
-        }
-
         function applyCurrentStaff(data) {
             currentStaff = data || {};
             const rawRole = (currentStaff.role || '').toLowerCase();
             const sectionRole = (currentStaff[currentSectionRoleKey] || '').toLowerCase();
             effectiveRole = rawRole && rawRole !== 'user' ? rawRole : (sectionRole || 'user');
-
-            const accountStatus = (currentStaff.status || 'active').toString().toLowerCase();
-            const sellingStatus = (currentStaff.sellingStatus || 'inactive').toString().toLowerCase();
-            isAccountActive = accountStatus === 'active';
-            isSellingActive = sellingStatus === 'active';
-            userStatusReason = !isAccountActive
-                ? `Your account is <strong>${escapeHtml(accountStatus)}</strong>. Contact an administrator.`
-                : !isSellingActive
-                    ? 'Your selling status is <strong>inactive</strong>. Contact an administrator to enable selling.'
-                    : '';
-            updateCheckoutButtonState();
         }
 
         async function hydrateFirestoreAccessCache(uid) {
@@ -698,7 +693,7 @@
                 window.DB.getMenuConfig().get({ source: 'cache' }),
                 window.DB.getSetting('pageStatuses').get({ source: 'cache' })
             ].map(promise => promise.catch(error => {
-                console.warn('[Sales] Access cache unavailable:', error.message || error);
+                console.warn('[AdminSales] Access cache unavailable:', error.message || error);
                 return null;
             })));
 
@@ -706,15 +701,28 @@
                 currentStaff = results[0].data() || {};
                 applyCurrentStaff(currentStaff);
             }
-            if (!menuConfig && results[1]) {
+            if (results[1]) {
                 menuConfig = results[1].exists
                     ? expandCombinedRoles((results[1].data() || {}).config || {})
-                    : {};
+                    : null;
             }
-            if (!pageStatuses && results[2]) {
-                pageStatuses = results[2].exists ? (results[2].data() || {}).statuses || {} : {};
+            if (results[2]) {
+                pageStatuses = results[2].exists ? (results[2].data() || {}).statuses || {} : null;
             }
-            return !!currentStaff && !!menuConfig && !!pageStatuses;
+            return !!currentStaff && menuConfig !== null && pageStatuses !== null;
+        }
+
+        function clearLegacyAdminSalesCache() {
+            try {
+                const keys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.indexOf('admin_sales_cache_') === 0) keys.push(key);
+                }
+                keys.forEach(key => localStorage.removeItem(key));
+            } catch (error) {
+                console.warn('[AdminSales] Could not clear legacy local cache:', error.message);
+            }
         }
 
         async function syncAccessFromServer(user) {
@@ -748,37 +756,36 @@
                 } else if (result.kind === 'statuses') {
                     pageStatuses = result.doc.exists ? (result.doc.data() || {}).statuses || {} : {};
                 } else {
-                    console.warn('[Sales] Background access sync failed:', result.error.message || result.error);
+                    console.warn('[AdminSales] Background access sync failed:', result.error.message || result.error);
                 }
             });
 
-            if (userMissing || !currentStaff || !menuConfig || !pageStatuses) {
-                if (userMissing && pageInitialized) stopSalesListeners();
+            if (userMissing || !currentStaff || menuConfig === null || pageStatuses === null) {
+                if (userMissing && pageInitialized) stopAdminSalesListeners();
                 return false;
             }
             if (!enforceGate()) {
-                if (pageInitialized) stopSalesListeners();
+                if (pageInitialized) stopAdminSalesListeners();
                 return false;
             }
             if (pageInitialized) {
                 gateEl.style.display = 'none';
                 contentEl.style.display = 'block';
                 applyRoleUI();
-                if (!dataListenersStarted) startSalesDataListeners();
+                if (!dataListenersStarted) startAdminSalesListeners();
             }
             return true;
         }
 
-        function stopSalesListeners() {
+        function stopAdminSalesListeners() {
             if (productsLoadingTimer) {
                 clearTimeout(productsLoadingTimer);
                 productsLoadingTimer = null;
             }
-            [productsListener, discountRulesListener, salesSettingsListener, customersListener,
-                dailyStockListener, userDataListener, checkoutDateListener].forEach(unsubscribe => {
+            [productsListener, discountRulesListener, salesSettingsListener, customersListener].forEach(unsubscribe => {
                 if (unsubscribe) {
                     try { unsubscribe(); } catch (error) {
-                        console.warn('[Sales] Could not stop data listener:', error);
+                        console.warn('[AdminSales] Could not stop data listener:', error);
                     }
                 }
             });
@@ -786,51 +793,33 @@
             discountRulesListener = null;
             salesSettingsListener = null;
             customersListener = null;
-            dailyStockListener = null;
-            userDataListener = null;
             checkoutDateListener = null;
             dataListenersStarted = false;
         }
 
-        function startSalesDataListeners() {
+        function startAdminSalesListeners() {
             if (dataListenersStarted) return;
-            setupUserDataListener();
             setupSalesSettingsListener();
             setupCheckoutDateListener();
             setupDiscountRulesListener();
             setupCustomersListener();
-            setupDailyStockListener();
             loadProducts();
             dataListenersStarted = true;
         }
 
         function verifyGetters() {
             if (!window.DB) return 'window.DB is null.';
-            const required = ['getProducts', 'getProduct', 'getUsers', 'getUser', 'getDailySale', 'getSaleTransactions', 'getAttendance', 'getFinanceCheckups', 'serverTimestamp', 'increment'];
+            const required = [
+                'getProducts', 'getProduct',
+                'getUsers',
+                'getStockMovements',
+                'getSaleTransactions', 'getFinanceCheckups',
+                'getMenuConfig', 'getSetting',
+                'serverTimestamp', 'increment'
+            ];
             const missing = required.filter(k => typeof window.DB[k] !== 'function');
             if (missing.length) return 'Missing DB getters: ' + missing.join(', ');
             return null;
-        }
-
-        function formatLocalDate(date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return year + '-' + month + '-' + day;
-        }
-
-        async function requireOpenAttendance(date) {
-            const attendanceSnapshot = await window.DB.getAttendance()
-                .where('userId', '==', currentUser.uid)
-                .where('date', '==', date)
-                .get({ source: 'server' });
-            const hasOpenAttendance = attendanceSnapshot.docs.some(doc => {
-                const attendance = doc.data() || {};
-                return attendance.openingStatus === 'attended' && attendance.closingStatus !== 'attended';
-            });
-            if (!hasOpenAttendance) {
-                throw new Error('You must be clocked in and not clocked out today before making a sale.');
-            }
         }
 
         function expandCombinedRoles(cfg) {
@@ -866,6 +855,7 @@
                 initLoadingTimer = null;
             }
             if (initLoading) initLoading.style.display = 'none';
+            if (initLoading) initLoading.classList.remove('timed-out');
             if (contentEl) contentEl.style.display = 'none';
             gateEl.style.display = 'block';
             const configs = {
@@ -893,22 +883,19 @@
             if (!permissions.view) { showGate('blocked', 'No View Permission', 'Your role does not have view permission for this page.', 'Role: <strong>' + escapeHtml(effectiveRole) + '</strong>'); return false; }
 
             isReadOnly = !(permissions.add || permissions.update);
-            if (isReadOnly) readonlyBanner.classList.add('active');
+            readonlyBanner.classList.toggle('active', isReadOnly);
 
             return true;
         }
 
         function applyRoleUI() {
             if (!effectiveRole) return;
-
             if (effectiveRole === 'admin') {
                 roleBadge.innerHTML = '<i class="fas fa-user-shield"></i> Admin';
             } else if (effectiveRole === 'project manager') {
                 roleBadge.innerHTML = '<i class="fas fa-user-tie"></i> Project Manager';
             } else if (effectiveRole === 'manager') {
                 roleBadge.innerHTML = '<i class="fas fa-user-cog"></i> Manager';
-            } else if (effectiveRole.includes('sales') || effectiveRole === 'cashier' || effectiveRole === 'accountant') {
-                roleBadge.innerHTML = '<i class="fas fa-user-tie"></i> ' + escapeHtml(effectiveRole.toUpperCase());
             } else {
                 roleBadge.innerHTML = '<i class="fas fa-user"></i> ' + escapeHtml(effectiveRole);
             }
@@ -925,28 +912,25 @@
         }
 
         function updateSaleDateControl() {
-            const today = new Date().toISOString().slice(0, 10);
             const minDate = window.BackdatingDate.nextDate(latestCheckoutDate);
             const currentDateCheckedOut = window.BackdatingDate.isCurrentDateCheckedOut(latestCheckoutDate);
-            saleDateInput.max = today;
+            saleDateInput.max = new Date().toISOString().slice(0, 10);
             if (minDate) saleDateInput.min = minDate;
             else saleDateInput.removeAttribute('min');
-            saleDateControl.style.display = salesSettings.allowBackdating && backdatingSettingsReady ? 'block' : 'none';
-            saleDateInput.disabled = isProcessingSale || currentDateCheckedOut || !salesSettings.allowBackdating || !backdatingSettingsReady || !checkoutDateReady ||
-                (!!minDate && minDate > today);
-            saleDateHelp.textContent = !salesSettings.allowBackdating
-                ? 'Backdating is disabled. Sales will use today\'s date.'
+            saleDateSelector.style.display = allowBackdating && backdatingSettingsReady ? '' : 'none';
+            saleDateInput.disabled = isProcessingSale || currentDateCheckedOut || !allowBackdating || !backdatingSettingsReady || !checkoutDateReady ||
+                (!!minDate && minDate > saleDateInput.max);
+            saleDateHelp.textContent = !allowBackdating
+                ? 'Backdating is disabled by the administrator.'
                 : currentDateCheckedOut
                     ? 'Transactions are blocked because today is already checked out.'
                 : !backdatingSettingsReady
                     ? 'Loading backdating settings.'
                 : !checkoutDateReady
-                    ? 'Checking saved checkout history before enabling date selection.'
-                    : minDate && minDate > today
-                        ? 'The latest checkout is saved for today; no date can be selected.'
-                        : minDate
-                            ? 'Select a date after the latest saved checkout (' + latestCheckoutDate + ').'
-                            : 'Select the business date for sales.';
+                    ? 'Checking saved checkout history before enabling backdating.'
+                    : minDate
+                        ? 'Select a date after the latest saved checkout (' + latestCheckoutDate + '). Leave blank to use today.'
+                        : 'Select a past date to backdate this sale. Leave blank to use today.';
         }
 
         function setupCheckoutDateListener() {
@@ -955,10 +939,12 @@
                 latestCheckoutDate = checkoutState.latestDate;
                 checkoutDateReady = checkoutState.ready;
                 updateSaleDateControl();
+                updateCheckoutButtonState();
             }, function (error) {
                 checkoutDateReady = false;
                 updateSaleDateControl();
-                console.error('[Sales] Saved checkout date listener failed:', error);
+                updateCheckoutButtonState();
+                console.error('[AdminSales] Saved checkout date listener failed:', error);
                 showToast('Could not load saved checkout history: ' + error.message, 'error');
             });
         }
@@ -973,27 +959,11 @@
                     const newMode = (data.productDisplay === 'list') ? 'list' : 'grid';
                     const modeChanged = newMode !== productDisplayMode;
                     productDisplayMode = newMode;
-
-                    const newDiscount = data.salesSellingDiscountEnabled === true;
-                    salesSettings.salesOrderPermission = data.salesOrderPermission || 'none';
-                    salesSettings.salesSellingDiscountEnabled = newDiscount;
-                    salesSettings.allowBackdating = data.allowBackdating !== false;
+                    allowBackdating = data.allowBackdating !== false;
                     backdatingSettingsReady = !!(doc.metadata && !doc.metadata.fromCache);
-                    const today = new Date().toISOString().slice(0, 10);
-                    if (!salesSettings.allowBackdating) {
-                        saleDateInput.value = today;
-                        if (currentDate !== today) {
-                            currentDate = today;
-                            currentDailyStock = {};
-                            setupDailyStockListener();
-                        }
-                    } else if (!saleDateInput.value) {
-                        saleDateInput.value = currentDate;
-                    }
+                    if (!allowBackdating) saleDateInput.value = '';
                     updateSaleDateControl();
-                    isDiscountAllowed = newDiscount === true;
 
-                    // Apply list-mode class
                     if (productGrid) {
                         productGrid.classList.toggle('list-mode', productDisplayMode === 'list');
                     }
@@ -1005,7 +975,6 @@
 
                     if (globalProducts.length > 0) renderProducts(globalProducts);
 
-                    // If mode changed, clear cart items
                     if (modeChanged && cart.length > 0) {
                         cart = [];
                         updateCartSummary();
@@ -1016,83 +985,10 @@
                         }
                         document.querySelectorAll('.product-card').forEach(card => card.classList.remove('added'));
                     }
-                    
-                    // Handle discount toggle changes
-                    if (!isDiscountAllowed && selectedCustomer.id !== 'walkin' && selectedCustomer.type !== 'customer') {
-                        resetToWalkInCustomer();
-                        if (globalProducts.length > 0) renderProducts(globalProducts);
-                        if (cart.length > 0) updateCartPricesAndDiscounts();
-                        showToast('Selected customer was reset - discount selling has been disabled.', 'warning');
-                    }
-                    renderCustomerOptions();
-                    updateCheckoutButtonState();
-                    updateCartSummary();
-                }, err => console.warn('[Sales] sales settings listener:', err));
+                }, err => console.warn('[AdminSales] sales settings listener:', err));
             } catch (e) {
-                console.warn('[Sales] subscribe orderPlacement failed:', e);
+                console.warn('[AdminSales] subscribe orderPlacement failed:', e);
             }
-        }
-
-        // ========== USER DATA LISTENER ==========
-        function setupUserDataListener() {
-            if (!currentUser) return;
-            if (userDataListener) { try { userDataListener(); } catch (e) {} userDataListener = null; }
-
-            userDataListener = window.DB.getUser(currentUser.uid).onSnapshot({ includeMetadataChanges: true }, doc => {
-                if (!doc.exists) {
-                    if (doc.metadata.fromCache && currentStaff) return;
-                    isAccountActive = false;
-                    isSellingActive = false;
-                    userStatusReason = 'Your user record could not be found.';
-                    updateCheckoutButtonState();
-                    return;
-                }
-                const data = doc.data() || {};
-                applyCurrentStaff(data);
-            }, err => {
-                console.warn('[Sales] user data listener error:', err);
-            });
-        }
-
-        // ========== DAILY STOCK ==========
-        function setupDailyStockListener() {
-            if (!currentUser) return;
-            if (dailyStockListener) dailyStockListener();
-            const subscribedDate = currentDate;
-            dailyStockListener = window.DB.getDailySale(subscribedDate)
-                .onSnapshot({ includeMetadataChanges: true }, doc => {
-                    if (currentDate !== subscribedDate) return;
-                    if (doc.exists) {
-                        const data = doc.data();
-                        const allocations = data.allocations || {};
-                        const staffAllocation = allocations[currentUser.uid];
-                        
-                        const newStock = {};
-                        if (staffAllocation && staffAllocation.products) {
-                            const products = staffAllocation.products;
-                            Object.keys(products).forEach(key => {
-                                if (key.endsWith('Balance')) {
-                                    const productId = key.slice(0, -7);
-                                    newStock[productId] = products[key] || 0;
-                                }
-                            });
-                        }
-                        
-                        const stockChanged = JSON.stringify(currentDailyStock) !== JSON.stringify(newStock);
-                        currentDailyStock = newStock;
-                        
-                        if (stockChanged) {
-                            if (globalProducts.length > 0) renderProducts(globalProducts);
-                            if (cart.length > 0) updateCheckoutButtonState();
-                        }
-                    } else {
-                        currentDailyStock = {};
-                        if (globalProducts.length > 0) renderProducts(globalProducts);
-                    }
-                }, error => {
-                    if (currentDate !== subscribedDate) return;
-                    console.error('Error in daily stock listener:', error);
-                });
         }
 
         // ========== DISCOUNT RULES ==========
@@ -1106,9 +1002,8 @@
                 discountRules = newRules;
                 if (oldRules !== JSON.stringify(discountRules) && cart.length > 0) {
                     updateCartSummary();
-                    updateCheckoutButtonState();
                 }
-            }, error => console.warn('[Sales] Discount rules sync failed:', error));
+            }, error => console.warn('[AdminSales] Discount rules sync failed:', error));
         }
 
         // ========== CUSTOMERS ==========
@@ -1133,13 +1028,11 @@
                     });
                     customers.sort((a, b) => a.name.localeCompare(b.name));
                     renderCustomerOptions();
-                }, error => console.warn('[Sales] Customers sync failed:', error));
+                }, error => console.warn('[AdminSales] Customers sync failed:', error));
         }
 
         function renderCustomerOptions() {
             const container = document.getElementById('customer-options-list');
-
-            const canSellDiscounted = isDiscountAllowed === true;
 
             let html = `<div class="custom-select-option ${selectedCustomer.id === 'walkin' ? 'selected' : ''}" data-id="walkin" data-name="Walk-in Customer" data-type="customer" data-custom-pricing='{}'>
                             <div class="customer-option-avatar walkin"><i class="fas fa-user" style="font-size: 0.7rem;"></i></div>
@@ -1147,10 +1040,6 @@
                         </div>`;
 
             customers.forEach(customer => {
-                if (!canSellDiscounted && customer.type !== 'customer') {
-                    return;
-                }
-
                 const isSelected = selectedCustomer.id === customer.id;
 
                 let avatarHtml = '';
@@ -1196,11 +1085,11 @@
                     document.getElementById('customer-select-options').classList.remove('show');
 
                     handleCustomerSelectionLogic();
+                    
                     if (customerChanged) {
                         renderProducts(globalProducts);
                         if (cart.length > 0) updateCartPricesAndDiscounts();
                     }
-                    else updateCheckoutButtonState();
                 });
             });
         }
@@ -1231,7 +1120,7 @@
                 let val = parseFloat(e.target.value);
                 if (isNaN(val)) val = 0;
                 activeCustomPrices[network] = val;
-                
+                if (globalProducts.length > 0) renderProducts(globalProducts);
                 if (cart.length > 0) {
                     updateCartPricesAndDiscounts();
                 }
@@ -1243,7 +1132,7 @@
                 ? product.sellingPrice
                 : product.defaultPrice;
             const price = Number(priceSource);
-            return Number.isFinite(price) ? price : 0;
+            return Number.isFinite(price) ? roundCurrency(price) : 0;
         }
 
         function getProductCartPrice(product) {
@@ -1252,10 +1141,16 @@
                 const denomination = Number(product.denomination);
                 if (Number.isFinite(customPricePerUnit) && customPricePerUnit > 0 &&
                     Number.isFinite(denomination) && denomination > 0) {
-                    return Math.round((customPricePerUnit * (denomination / 100) + Number.EPSILON) * 100) / 100;
+                    return roundCurrency(customPricePerUnit * (denomination / 100));
                 }
             }
             return getProductDefaultPrice(product);
+        }
+
+        function hasCustomPriceForNetwork(network) {
+            if (!selectedCustomer || selectedCustomer.type !== 'regular') return false;
+            const customPrice = Number(activeCustomPrices[network]);
+            return Number.isFinite(customPrice) && customPrice > 0;
         }
 
         function updateCartPricesAndDiscounts() {
@@ -1268,19 +1163,27 @@
                     updated = true; 
                 }
             }
-            updateCartUI();
             if (updated) {
+                updateCartUI();
                 showToast('Cart prices updated for selected customer', 'info');
+            } else {
+                updateCartSummary();
             }
         }
 
         function calculateCustomerTypeDiscount(network, weightedQuantity) {
             if (!selectedCustomer || !selectedCustomer.type) return 0;
             const networkRules = discountRules[network] || {};
-            const rules = networkRules[selectedCustomer.type] || [];
+            let rules = networkRules[selectedCustomer.type];
+            if ((!Array.isArray(rules) || rules.length === 0) && selectedCustomer.type === 'regular') {
+                rules = networkRules.customer;
+            }
+            if (!Array.isArray(rules)) return 0;
             const sortedRules = [...rules].sort((a, b) => b.quantity - a.quantity);
             const applicableRule = sortedRules.find(rule => weightedQuantity >= rule.quantity);
-            return applicableRule ? weightedQuantity * applicableRule.discount : 0;
+            if (!applicableRule) return 0;
+            const discount = Number(applicableRule.discount);
+            return Number.isFinite(discount) ? roundCurrency(weightedQuantity * discount) : 0;
         }
 
         function getNetworkClass(networkName) {
@@ -1362,9 +1265,7 @@
         function addToCart(product) {
             if (isProcessingSale) return;
             if (isReadOnly) { showToast('Read-only view - cannot add to cart', 'warning'); return; }
-            if (!isAccountActive) { showToast('Your account is inactive. Cannot add items.', 'error'); return; }
-            if (!isSellingActive) { showToast('Your selling status is inactive. Cannot add items.', 'error'); return; }
-
+            
             const existingItem = cart.find(item => item.id === product.id);
             if (existingItem) { removeFromCart(product.id); return; }
             
@@ -1404,7 +1305,8 @@
         }
 
         function checkStockAvailability(productId, requestedQty) {
-            const available = currentDailyStock[productId] !== undefined ? currentDailyStock[productId] : 0;
+            const product = globalProducts.find(p => p.id === productId);
+            const available = product ? (product.stock || 0) : 0;
             return { available: available >= requestedQty, currentStock: available };
         }
 
@@ -1505,17 +1407,17 @@
         }
 
         function updateCartSummary() {
-            const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            const subtotal = roundCurrency(cart.reduce((total, item) => total + (item.price * item.quantity), 0));
             
             const customDiscounts = {};
             let totalCustomDiscount = 0;
             cart.forEach(item => {
                 if (item.price !== item.defaultPrice) {
-                    const itemDiscount = (item.defaultPrice - item.price) * item.quantity;
+                    const itemDiscount = roundCurrency((item.defaultPrice - item.price) * item.quantity);
                     if (itemDiscount > 0) {
                         const network = item.network || 'other';
-                        customDiscounts[network] = (customDiscounts[network] || 0) + itemDiscount;
-                        totalCustomDiscount += itemDiscount;
+                        customDiscounts[network] = roundCurrency((customDiscounts[network] || 0) + itemDiscount);
+                        totalCustomDiscount = roundCurrency(totalCustomDiscount + itemDiscount);
                     }
                 }
             });
@@ -1531,22 +1433,19 @@
             };
             
             Object.keys(weightedQuantities).forEach(network => {
-                const isUsingCustomPricing = selectedCustomer && 
-                    selectedCustomer.type === 'regular' && 
-                    activeCustomPrices[network] !== undefined &&
-                    activeCustomPrices[network] > 0;
+                const isUsingCustomPricing = hasCustomPriceForNetwork(network);
 
                 if (!isUsingCustomPricing && weightedQuantities[network] > 0) {
                     const discount = calculateCustomerTypeDiscount(network, weightedQuantities[network]);
                     if (discount > 0) {
                         volumeDiscounts[network] = discount;
-                        totalVolumeDiscount += discount;
+                        totalVolumeDiscount = roundCurrency(totalVolumeDiscount + discount);
                     }
                 }
             });
             
-            const totalDiscount = totalCustomDiscount + totalVolumeDiscount;
-            const total = subtotal - totalVolumeDiscount;
+            const totalDiscount = roundCurrency(totalCustomDiscount + totalVolumeDiscount);
+            const total = roundCurrency(subtotal - totalVolumeDiscount);
             
             cartSubtotal.textContent = formatCurrency(subtotal);
             cartTotal.textContent = formatCurrency(total);
@@ -1561,10 +1460,8 @@
                 Object.keys(customDiscounts).forEach(network => {
                     if (customDiscounts[network] > 0) {
                         const networkName = network.charAt(0).toUpperCase() + network.slice(1);
-                        const networkClass = getNetworkClass(network);
-                        const badge = networkClass ? `<span class="network-badge ${networkClass}" style="font-size:0.5rem;">${networkName}</span>` : networkName;
                         html += `<div style="display:flex;justify-content:space-between;margin-bottom:2px;">
-                            <span>${badge} Custom Pricing:</span>
+                            <span>${networkName} Custom:</span>
                             <span style="color:var(--info);font-weight:600;">-${formatCurrency(customDiscounts[network])}</span>
                         </div>`;
                     }
@@ -1573,10 +1470,8 @@
                 Object.keys(volumeDiscounts).forEach(network => {
                     if (volumeDiscounts[network] > 0) {
                         const networkName = network.charAt(0).toUpperCase() + network.slice(1);
-                        const networkClass = getNetworkClass(network);
-                        const badge = networkClass ? `<span class="network-badge ${networkClass}" style="font-size:0.5rem;">${networkName}</span>` : networkName;
                         html += `<div style="display:flex;justify-content:space-between;margin-bottom:2px;">
-                            <span>${badge} Volume Discount:</span>
+                            <span>${networkName} Volume:</span>
                             <span style="color:var(--warning);font-weight:600;">-${formatCurrency(volumeDiscounts[network])}</span>
                         </div>`;
                     }
@@ -1602,44 +1497,6 @@
             }
         }
 
-        function getDiscountInCart() {
-            if (cart.length === 0) return { hasAny: false, hasCustom: false, hasVolume: false, total: 0 };
-
-            let hasCustom = false;
-            let customTotal = 0;
-            cart.forEach(item => {
-                const diff = (item.defaultPrice - item.price) * item.quantity;
-                if (diff > 0) { hasCustom = true; customTotal += diff; }
-            });
-
-            let hasVolume = false;
-            let volumeTotal = 0;
-            const weightedQuantities = {
-                mtn: calculateWeightedQuantity('mtn'),
-                airtel: calculateWeightedQuantity('airtel'),
-                glo: calculateWeightedQuantity('glo'),
-                '9mobile': calculateWeightedQuantity('9mobile')
-            };
-            Object.keys(weightedQuantities).forEach(network => {
-                const isUsingCustomPricing = selectedCustomer && 
-                    selectedCustomer.type === 'regular' && 
-                    activeCustomPrices[network] !== undefined &&
-                    activeCustomPrices[network] > 0;
-                    
-                if (!isUsingCustomPricing && weightedQuantities[network] > 0) {
-                    const d = calculateCustomerTypeDiscount(network, weightedQuantities[network]);
-                    if (d > 0) { hasVolume = true; volumeTotal += d; }
-                }
-            });
-
-            return {
-                hasAny: hasCustom || hasVolume,
-                hasCustom,
-                hasVolume,
-                total: customTotal + volumeTotal
-            };
-        }
-
         function updateCheckoutButtonState() {
             if (!checkoutBtn) return;
 
@@ -1648,63 +1505,34 @@
                 return;
             }
 
-            blockReasonBanner.classList.remove('active');
-            blockReasonText.innerHTML = '';
-
             if (isReadOnly) {
                 checkoutBtn.disabled = true;
                 checkoutBtn.innerHTML = '<i class="fas fa-eye"></i> <span class="btn-text">Read-only</span>';
                 return;
             }
-
-            if (!isAccountActive) {
-                checkoutBtn.disabled = true;
-                checkoutBtn.innerHTML = '<i class="fas fa-ban"></i> <span class="btn-text">Account Inactive</span>';
-                blockReasonText.innerHTML = `<strong>Cannot make a sale:</strong> ${userStatusReason || 'Your account is not active.'}`;
-                blockReasonBanner.classList.add('active');
-                return;
-            }
-
-            if (!isSellingActive) {
-                checkoutBtn.disabled = true;
-                checkoutBtn.innerHTML = '<i class="fas fa-ban"></i> <span class="btn-text">Selling Inactive</span>';
-                blockReasonText.innerHTML = `<strong>Cannot make a sale:</strong> ${userStatusReason || 'Your selling status is inactive.'}`;
-                blockReasonBanner.classList.add('active');
-                return;
-            }
-
             if (cart.length === 0) {
                 checkoutBtn.disabled = true;
                 checkoutBtn.innerHTML = '<i class="fas fa-shopping-cart"></i> <span class="btn-text">Cart Empty</span>';
                 return;
             }
-
+            if (!checkoutDateReady) {
+                checkoutBtn.disabled = true;
+                checkoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span class="btn-text">Checking Checkout</span>';
+                return;
+            }
+            if (window.BackdatingDate.isCurrentDateCheckedOut(latestCheckoutDate)) {
+                checkoutBtn.disabled = true;
+                checkoutBtn.innerHTML = '<i class="fas fa-lock"></i> <span class="btn-text">Today Checked Out</span>';
+                return;
+            }
             for (const item of cart) {
                 const stockCheck = checkStockAvailability(item.id, item.quantity);
                 if (!stockCheck.available) {
                     checkoutBtn.disabled = true;
                     checkoutBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="btn-text">Stock Error</span>';
-                    blockReasonText.innerHTML = `<strong>Stock error:</strong> ${escapeHtml(item.name)} - requested ${item.quantity}, available ${stockCheck.currentStock}.`;
-                    blockReasonBanner.classList.add('active');
                     return;
                 }
             }
-
-            const discountInfo = getDiscountInCart();
-            if (discountInfo.hasAny && !isDiscountAllowed) {
-                checkoutBtn.disabled = true;
-                checkoutBtn.innerHTML = '<i class="fas fa-ban"></i> <span class="btn-text">Discount Not Allowed</span>';
-
-                let parts = [];
-                if (discountInfo.hasCustom) parts.push('custom pricing');
-                if (discountInfo.hasVolume) parts.push('volume discount');
-
-                blockReasonText.innerHTML = `<strong>Cannot make a sale with discount:</strong> This cart contains ${parts.join(' and ')}. <br>
-                    <span style="font-size:0.8rem;color:var(--text-muted);">Discount selling is currently disabled by an administrator. Remove discounted items / lower quantities, or contact an admin.</span>`;
-                blockReasonBanner.classList.add('active');
-                return;
-            }
-
             checkoutBtn.disabled = false;
             checkoutBtn.innerHTML = '<i class="fas fa-credit-card"></i> <span class="btn-text">Complete Sale</span>';
         }
@@ -1734,7 +1562,7 @@
             }
             
             filtered.forEach(product => {
-                const price = getProductDefaultPrice(product);
+                const price = getProductCartPrice(product);
                 const inCart = cart.some(item => item.id === product.id);
                 const cartQty = inCart ? cart.find(item => item.id === product.id).quantity : '';
                 const stockCheck = checkStockAvailability(product.id, 1);
@@ -1829,12 +1657,13 @@
                 renderProducts(globalProducts);
                 productsLoading.style.display = 'none';
                 productGrid.style.display = 'grid';
+                updateCheckoutButtonState(); 
             }, error => {
                 if (productsLoadingTimer) {
                     clearTimeout(productsLoadingTimer);
                     productsLoadingTimer = null;
                 }
-                console.warn('[Sales] Products sync failed:', error);
+                console.warn('[AdminSales] Products sync failed:', error);
                 productsLoading.style.display = 'none';
                 productGrid.style.display = 'grid';
                 if (hasReceivedProductsSnapshot) renderProducts(globalProducts);
@@ -1850,32 +1679,102 @@
             }
         }
 
+        function showSaleStats(saleData) {
+            const totalProfit = Number.isFinite(Number(saleData.totalProfit))
+                ? Number(saleData.totalProfit)
+                : (saleData.items || []).reduce((total, item) => total + (Number(item.profit) || 0), 0);
+            const saleId = (saleData.id || '').substring(0, 8) || 'New';
+            saleStatsSubtitle.textContent = `Sale to ${saleData.customer?.name || 'Walk-in Customer'} - ID: ${saleId}`;
+
+            let html = '<div class="sale-stats-summary">';
+            html += `<div class="sale-stats-item"><div class="label">Subtotal</div><div class="value">${formatCurrency(saleData.subtotal || 0)}</div></div>`;
+            if (saleData.customDiscount > 0) {
+                html += `<div class="sale-stats-item"><div class="label">Custom Discount</div><div class="value">-${formatCurrency(saleData.customDiscount)}</div></div>`;
+            }
+            if (saleData.volumeDiscount > 0) {
+                html += `<div class="sale-stats-item"><div class="label">Volume Discount</div><div class="value">-${formatCurrency(saleData.volumeDiscount)}</div></div>`;
+            }
+            html += `<div class="sale-stats-item"><div class="label">Total Paid</div><div class="value">${formatCurrency(saleData.total || 0)}</div></div>`;
+            html += `<div class="sale-stats-item profit"><div class="label">Total Profit</div><div class="value">${formatCurrency(totalProfit)}</div></div>`;
+            html += '</div>';
+
+            if (saleData.items && saleData.items.length) {
+                html += `<div class="sale-stats-section-title"><i class="fas fa-boxes"></i> Items Sold (${saleData.items.length})</div><div class="sale-stats-items-list">`;
+                saleData.items.forEach(item => {
+                    const network = (item.network || '').toLowerCase();
+                    const image = networkImages[network] || networkImages.mtn;
+                    html += `<div class="sale-stats-line-item">
+                        <div class="item-info">
+                            <div class="customer-option-avatar" style="width:24px;height:24px;background:#fff;">
+                                <img src="${escapeHtml(image)}" alt="" style="width:100%;height:100%;object-fit:contain;">
+                            </div>
+                            <div><div class="item-name">${escapeHtml(item.name)}</div>
+                            <div class="item-qty">${Number(item.quantity) || 0} x ${formatCurrency(item.customPrice || item.price || 0)}</div></div>
+                        </div>
+                        <div class="item-total">${formatCurrency(item.total || 0)}</div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            saleStatsBody.innerHTML = html;
+            saleStatsOverlay.classList.add('active');
+            saleStatsOverlay.setAttribute('aria-hidden', 'false');
+            closeSaleStatsBtn.focus();
+        }
+
+        function closeSaleStats() {
+            saleStatsOverlay.classList.remove('active');
+            saleStatsOverlay.setAttribute('aria-hidden', 'true');
+        }
+
         // ========== COMPLETE SALE ==========
         async function completeSale() {
             if (isProcessingSale) return;
             if (isReadOnly) { showToast('Read-only view - cannot complete sale', 'warning'); return; }
-            if (!isAccountActive) { showToast('Your account is inactive.', 'error'); return; }
-            if (!isSellingActive) { showToast('Your selling status is inactive.', 'error'); return; }
             if (cart.length === 0) { showToast('Cart is empty.', 'warning'); return; }
+            if (!checkoutDateReady) {
+                showToast('Saved checkout history is still loading. Please wait.', 'warning');
+                return;
+            }
+            if (window.BackdatingDate.isCurrentDateCheckedOut(latestCheckoutDate)) {
+                showToast('Sales are blocked because today is already saved in checkout.', 'warning');
+                updateCheckoutButtonState();
+                return;
+            }
 
-            const saleDate = saleDateInput.value || currentDate;
-            const todayDate = new Date().toISOString().slice(0, 10);
-            if (saleDate !== currentDate || saleDate > todayDate) {
-                showToast('Wait for the selected sale date and stock balance to sync.', 'warning');
-                return;
-            }
-            if (!salesSettings.allowBackdating && saleDate !== todayDate) {
-                showToast('Backdating is disabled. Choose today\'s date.', 'warning');
-                return;
-            }
-            if (!backdatingSettingsReady && saleDate !== todayDate) {
+            const selectedSaleDate = saleDateInput.value;
+            if (selectedSaleDate && !backdatingSettingsReady) {
                 showToast('Backdating settings are still loading. Please wait.', 'warning');
                 return;
             }
-            if (!window.BackdatingDate.isAllowed(saleDate, latestCheckoutDate, checkoutDateReady)) {
-                showToast('Sales cannot be recorded on or before the latest saved checkout date.', 'warning');
+            if (selectedSaleDate && !allowBackdating) {
+                showToast('Backdating is disabled by the administrator.', 'warning');
                 return;
             }
+            const transactionDate = selectedSaleDate || new Date().toISOString().slice(0, 10);
+            if (!window.BackdatingDate.isAllowed(
+                transactionDate,
+                latestCheckoutDate,
+                checkoutDateReady
+            )) {
+                showToast('Choose a date after the latest saved activities checkout.', 'warning');
+                return;
+            }
+            let backdatedAt = null;
+            if (selectedSaleDate) {
+                const dateParts = selectedSaleDate.split('-').map(Number);
+                backdatedAt = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2], 12));
+                const isValidDate = dateParts.length === 3 &&
+                    backdatedAt.getUTCFullYear() === dateParts[0] &&
+                    backdatedAt.getUTCMonth() === dateParts[1] - 1 &&
+                    backdatedAt.getUTCDate() === dateParts[2];
+                if (!isValidDate || selectedSaleDate > new Date().toISOString().slice(0, 10)) {
+                    showToast('Select a valid date that is not in the future.', 'error');
+                    return;
+                }
+            }
+            const dateStr = selectedSaleDate || new Date().toISOString().split('T')[0];
 
             for (const item of cart) {
                 const stockCheck = checkStockAvailability(item.id, item.quantity);
@@ -1885,28 +1784,12 @@
                 }
             }
 
-            const discountInfo = getDiscountInCart();
-            if (discountInfo.hasAny && !isDiscountAllowed) {
-                showToast('Discount selling is currently disabled by an administrator.', 'error');
-                updateCheckoutButtonState();
-                return;
-            }
-
-            if (!isDiscountAllowed && selectedCustomer.type !== 'customer') {
-                showToast('Cannot sell to this customer - discount selling is disabled.', 'error');
-                return;
-            }
-
             isProcessingSale = true;
             updateSaleDateControl();
             checkoutBtn.disabled = true;
             checkoutBtn.innerHTML = '<span class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></span> Processing...';
 
-            const saleTimestamp = saleDate !== todayDate
-                ? new Date(saleDate + 'T12:00:00Z')
-                : window.DB.serverTimestamp();
-
-            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const subtotal = roundCurrency(cart.reduce((sum, item) => sum + (item.price * item.quantity), 0));
 
             const weightedQuantities = {
                 mtn: calculateWeightedQuantity('mtn'),
@@ -1921,17 +1804,14 @@
 
             Object.keys(weightedQuantities).forEach(network => {
                 const weightedQty = weightedQuantities[network];
-                const isUsingCustomPricing = selectedCustomer && 
-                    selectedCustomer.type === 'regular' && 
-                    activeCustomPrices[network] !== undefined &&
-                    activeCustomPrices[network] > 0;
+                const isUsingCustomPricing = hasCustomPriceForNetwork(network);
 
                 if (!isUsingCustomPricing && weightedQty > 0) {
                     const discount = calculateCustomerTypeDiscount(network, weightedQty);
                     if (discount > 0) {
                         volumeDiscounts[network] = discount;
                         volumeDiscountTypes[network] = 'volume';
-                        totalVolumeDiscount += discount;
+                        totalVolumeDiscount = roundCurrency(totalVolumeDiscount + discount);
                     }
                 } else if (isUsingCustomPricing) {
                     volumeDiscountTypes[network] = 'custom';
@@ -1942,36 +1822,38 @@
             const customDiscounts = {};
             cart.forEach(item => {
                 if (item.price !== item.defaultPrice) {
-                    const itemDiscount = (item.defaultPrice - item.price) * item.quantity;
+                    const itemDiscount = roundCurrency((item.defaultPrice - item.price) * item.quantity);
                     if (itemDiscount > 0) {
                         const network = item.network || 'other';
-                        customDiscounts[network] = (customDiscounts[network] || 0) + itemDiscount;
-                        totalCustomDiscount += itemDiscount;
+                        customDiscounts[network] = roundCurrency((customDiscounts[network] || 0) + itemDiscount);
+                        totalCustomDiscount = roundCurrency(totalCustomDiscount + itemDiscount);
                     }
                 }
             });
 
-            const totalDiscount = totalCustomDiscount + totalVolumeDiscount;
-            const total = subtotal - totalVolumeDiscount;
+            const totalDiscount = roundCurrency(totalCustomDiscount + totalVolumeDiscount);
+            const total = roundCurrency(subtotal - totalVolumeDiscount);
 
             const saleItems = cart.map(item => {
                 const originalProduct = globalProducts.find(p => p.id === item.id) || {};
-                const costPrice = originalProduct.costPrice || 0;
+                const costPrice = Number(originalProduct.costPrice) || 0;
                 const price = item.defaultPrice;
                 const customPrice = item.price;
                 const quantity = item.quantity;
-                const profit = (customPrice - costPrice) * quantity;
+                const profit = roundCurrency((customPrice - costPrice) * quantity);
 
                 return {
                     id: item.id, network: item.network, name: item.name, denomination: item.denomination,
                     price: price, customPrice: customPrice, costPrice: costPrice, quantity: quantity,
-                    total: customPrice * quantity, profit: profit,
-                    discountAmount: Math.max(0, (price - customPrice) * quantity)
+                    total: roundCurrency(customPrice * quantity), profit: profit,
+                    discountAmount: roundCurrency(Math.max(0, (price - customPrice) * quantity))
                 };
             });
 
-            const profitSum = saleItems.reduce((s, i) => s + (i.profit || 0), 0) - totalVolumeDiscount;
-            const costSum = saleItems.reduce((s, i) => s + ((i.costPrice || 0) * i.quantity), 0);
+            const profitSum = roundCurrency(
+                saleItems.reduce((s, i) => s + (i.profit || 0), 0) - totalVolumeDiscount
+            );
+            const costSum = roundCurrency(saleItems.reduce((s, i) => s + ((i.costPrice || 0) * i.quantity), 0));
 
             const saleData = {
                 items: saleItems,
@@ -1985,6 +1867,7 @@
                 total: total,
                 totalCost: costSum,
                 totalProfit: profitSum,
+                date: dateStr,
                 notes: saleNotes.value.trim(),
                 soldBy: currentStaff?.fullName || currentUser.email,
                 soldByUid: currentUser.uid,
@@ -1995,24 +1878,24 @@
                     type: selectedCustomer.type,
                     customPricing: selectedCustomer.customPricing || {}
                 },
-                date: saleDate,
+                saleSource: 'main_sales',
                 userId: currentUser.uid
             };
 
+            const fingerprint = JSON.stringify({
+                date: dateStr,
+                items: saleItems.map(item => ({
+                    id: item.id,
+                    quantity: item.quantity,
+                    price: item.customPrice
+                })),
+                customerId: selectedCustomer.id,
+                notes: saleData.notes
+            });
+
             try {
-                await requireOpenAttendance(formatLocalDate(new Date()));
-                const fingerprint = JSON.stringify({
-                    date: saleDate,
-                    items: saleItems.map(item => ({
-                        id: item.id,
-                        quantity: item.quantity,
-                        price: item.customPrice
-                    })),
-                    customerId: selectedCustomer.id,
-                    notes: saleData.notes
-                });
                 const operationId = window.IdempotentTransaction.getOperationId(
-                    'sales-sale',
+                    'admin-sale',
                     currentUser.uid,
                     fingerprint
                 );
@@ -2020,41 +1903,46 @@
                 saleData.id = saleRef.id;
                 const saleRecord = {
                     ...saleData,
-                    createdAt: saleTimestamp,
-                    updatedAt: window.DB.serverTimestamp()
+                    createdAt: backdatedAt || window.DB.serverTimestamp(),
+                    updatedAt: backdatedAt || window.DB.serverTimestamp()
                 };
-                const stockRef = window.DB.getDailySale(currentDate);
-                const result = await window.IdempotentTransaction.run(saleRef, saleRecord, async transaction => {
-                    const stockSnap = await transaction.get(stockRef);
-                    if (!stockSnap.exists) {
-                        throw new Error('No daily stock allocation was found for today. Contact your manager.');
-                    }
-                    const sd = stockSnap.data() || {};
-                    const allocs = sd.allocations || {};
-                    const staffAlloc = allocs[currentUser.uid];
-                    if (!staffAlloc || !staffAlloc.products) {
-                        throw new Error('No daily stock was allocated to your account.');
-                    }
-                    const products = { ...staffAlloc.products };
-                    saleItems.forEach(item => {
-                        const balanceKey = item.id + 'Balance';
-                        const currentBalance = Number(products[balanceKey]) || 0;
-                        if (currentBalance < item.quantity) {
-                            throw new Error(`${item.name}: only ${currentBalance} units remain in your daily allocation.`);
-                        }
-                        products[balanceKey] = currentBalance - item.quantity;
-                        products[item.id + 'OUT'] = (Number(products[item.id + 'OUT']) || 0) + item.quantity;
-                    });
-                    allocs[currentUser.uid] = { ...staffAlloc, products, updatedAt: new Date().toISOString() };
-                    transaction.update(stockRef, { allocations: allocs });
 
-                    const latestDiscountInfo = getDiscountInCart();
-                    if (latestDiscountInfo.hasAny && !isDiscountAllowed) {
-                        throw new Error('Discount selling is currently disabled by an administrator.');
-                    }
-                    if (!isDiscountAllowed && selectedCustomer.type !== 'customer') {
-                        throw new Error('Discount selling is disabled. Select an allowed customer type.');
-                    }
+                const submitterName = (currentStaff && currentStaff.fullName) || currentUser.email;
+                const movementRecords = cart.map((item, index) => {
+                    const product = globalProducts.find(p => p.id === item.id) || {};
+                    const prevStock = product.stock || 0;
+                    const newStock = prevStock - item.quantity;
+                    return {
+                        productRef: window.DB.getProduct(item.id),
+                        movementRef: window.DB.getStockMovements().doc('SM-' + operationId + '_m_' + index),
+                        quantity: item.quantity,
+                        data: {
+                        productId: item.id,
+                        productName: item.name,
+                        previousStock: prevStock,
+                        quantityChanged: -item.quantity,
+                        newStock: newStock,
+                        manager: currentUser.uid,
+                        managerEmail: currentUser.email,
+                        managerName: submitterName,
+                        timestamp: window.DB.serverTimestamp(),
+                        date: new Date().toISOString(),
+                        actionType: 'DEDUCT_STOCK',
+                        source: 'admin_sale',
+                        status: 'completed',
+                        reason: `Admin sale - ${item.quantity} unit(s) via Admin Sales page (Sale ${saleRef.id})`
+                        }
+                    };
+                });
+
+                const result = await window.IdempotentTransaction.run(saleRef, saleRecord, transaction => {
+                    movementRecords.forEach(entry => {
+                        transaction.update(entry.productRef, {
+                            stock: window.DB.increment(-entry.quantity),
+                            updatedAt: window.DB.serverTimestamp()
+                        });
+                        transaction.set(entry.movementRef, entry.data);
+                    });
 
                 });
                 cart = [];
@@ -2064,14 +1952,8 @@
                 resetToWalkInCustomer();
                 cartContainer.classList.remove('open');
                 saleDateInput.value = '';
-                const todayAfterSale = new Date().toISOString().slice(0, 10);
-                if (currentDate !== todayAfterSale) {
-                    currentDate = todayAfterSale;
-                    currentDailyStock = {};
-                    setupDailyStockListener();
-                }
                 window.IdempotentTransaction.completeOperation(
-                    'sales-sale',
+                    'admin-sale',
                     currentUser.uid,
                     fingerprint,
                     operationId
@@ -2080,11 +1962,10 @@
 
                 if (result.duplicate) {
                     showToast('This sale was already saved; stock was not deducted again.', 'info');
-                } else {
-                    showToast('Sale completed successfully.', 'success');
                 }
+                showSaleStats(saleData);
             } catch (error) {
-                console.error('[completeSale] transaction failed:', error);
+                console.error('[adminSale] transaction failed:', error);
                 showToast('Sale could not be confirmed: ' + (error.message || error) +
                     '. Retry the same sale to safely check its status.', 'error');
             } finally {
@@ -2125,40 +2006,7 @@
         }
 
         function setupEventListeners() {
-            saleDateInput.value = currentDate;
             saleDateInput.max = new Date().toISOString().slice(0, 10);
-            saleDateInput.addEventListener('change', () => {
-                const selectedDate = saleDateInput.value;
-                const parsedDate = new Date(selectedDate + 'T00:00:00Z');
-                const today = new Date().toISOString().slice(0, 10);
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate) ||
-                    isNaN(parsedDate.getTime()) ||
-                    parsedDate.toISOString().slice(0, 10) !== selectedDate ||
-                    selectedDate > today) {
-                    showToast('Choose a valid sale date that is not in the future.', 'warning');
-                    saleDateInput.value = currentDate;
-                    return;
-                }
-                if (!salesSettings.allowBackdating && selectedDate !== today) {
-                    showToast('Backdating is disabled. Choose today\'s date.', 'warning');
-                    saleDateInput.value = today;
-                    return;
-                }
-                if (!backdatingSettingsReady && selectedDate !== today) {
-                    showToast('Backdating settings are still loading. Please wait.', 'warning');
-                    saleDateInput.value = today;
-                    return;
-                }
-                if (!window.BackdatingDate.isAllowed(selectedDate, latestCheckoutDate, checkoutDateReady)) {
-                    showToast('Choose a date after the latest saved checkout.', 'warning');
-                    saleDateInput.value = currentDate;
-                    return;
-                }
-                currentDate = selectedDate;
-                currentDailyStock = {};
-                setupDailyStockListener();
-                if (globalProducts.length > 0) renderProducts(globalProducts);
-            });
             productSearch.addEventListener('input', (e) => { currentSearchTerm = e.target.value; renderProducts(globalProducts); });
             categoryFilter.addEventListener('click', (e) => {
                 if (e.target.classList.contains('category-btn')) {
@@ -2173,22 +2021,31 @@
             closeCart.addEventListener('click', () => cartContainer.classList.remove('open'));
             saleNotes.addEventListener('input', updateCharCount);
             checkoutBtn.addEventListener('click', completeSale);
+            closeSaleStatsBtn.addEventListener('click', closeSaleStats);
+            saleStatsOverlay.addEventListener('click', event => {
+                if (event.target === saleStatsOverlay) closeSaleStats();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && saleStatsOverlay.classList.contains('active')) {
+                    closeSaleStats();
+                }
+            });
             
             window.addEventListener('online', () => {
                 updateConnectionStatus(true);
                 if (currentUser && pageInitialized) {
                     syncAccessFromServer(currentUser).catch(error =>
-                        console.warn('[Sales] Reconnect access sync failed:', error));
+                        console.warn('[AdminSales] Reconnect access sync failed:', error));
                 }
             });
             window.addEventListener('offline', () => updateConnectionStatus(false));
-            window.addEventListener('beforeunload', stopSalesListeners);
+            window.addEventListener('beforeunload', stopAdminSalesListeners);
         }
 
         async function initApp() {
             initLoading.style.display = 'block';
             initLoading.classList.remove('timed-out');
-            clearLegacySalesCache();
+            clearLegacyAdminSalesCache();
             initLoadingTimer = setTimeout(() => {
                 initLoading.classList.add('timed-out');
                 const message = initLoading.querySelector('p');
@@ -2230,7 +2087,7 @@
                     }
                 }
 
-                applyRoleUI();
+                gateEl.style.display = 'none';
                 if (hasReceivedProductsSnapshot) {
                     renderProducts(globalProducts);
                     productsLoading.style.display = 'none';
@@ -2240,23 +2097,21 @@
                     productGrid.style.display = 'none';
                 }
                 renderCustomerOptions();
-                updateCharCount();
                 updateCheckoutButtonState();
                 if (initLoadingTimer) {
                     clearTimeout(initLoadingTimer);
                     initLoadingTimer = null;
                 }
                 initLoading.style.display = 'none';
-                initLoading.classList.remove('timed-out');
-                gateEl.style.display = 'none';
                 contentEl.style.display = 'block';
                 pageInitialized = true;
+                applyRoleUI();
                 setupEventListeners();
-                startSalesDataListeners();
+                startAdminSalesListeners();
 
                 if (hasAccessCache) {
                     syncAccessFromServer(user).catch(error =>
-                        console.warn('[Sales] Background access sync failed:', error));
+                        console.warn('[AdminSales] Background access sync failed:', error));
                 }
             });
         }
