@@ -120,6 +120,18 @@
         .leaderboard-name { font-weight: 700; font-size: 0.85rem; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .leaderboard-meta { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .leaderboard-value { font-weight: 800; font-size: 0.9rem; color: var(--primary); white-space: nowrap; }
+        .saved-leaderboard-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; }
+        .saved-leaderboard-toolbar label { color:var(--text-muted); font-size:.72rem; font-weight:700; text-transform:uppercase; }
+        .saved-leaderboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+        .saved-leaderboard-panel { background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; box-shadow:var(--shadow); }
+        .saved-leaderboard-panel h4 { margin:0 0 14px; display:flex; align-items:center; gap:8px; font-size:.95rem; }
+        .saved-leaderboard-entry { display:grid; grid-template-columns:34px 42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px; margin-bottom:8px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:10px; }
+        .saved-leaderboard-rank { text-align:center; color:#b45309; font-size:1.05rem; }
+        .saved-leaderboard-avatar { width:42px; height:42px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-weight:800; }
+        .saved-leaderboard-avatar img { width:100%; height:100%; object-fit:cover; }
+        .saved-leaderboard-name { font-weight:800; font-size:.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .saved-leaderboard-level { color:var(--text-muted); font-size:.68rem; font-weight:700; text-transform:uppercase; }
+        .saved-leaderboard-value { font-weight:900; color:var(--primary); white-space:nowrap; }
 
         .table-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow); margin-bottom: 20px; overflow-x: auto; }
         .table-section h3 { font-size: 0.95rem; font-weight: 800; color: var(--text-color); margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
@@ -159,10 +171,13 @@
             .filter-bar .date-range { justify-content: flex-start; }
             .chart-card { padding: 14px; }
             .chart-card-header { flex-direction: column; align-items: flex-start; }
+            .saved-leaderboard-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
             .kpi-grid { grid-template-columns: 1fr; }
             .filter-bar .filter-group, .filter-control { width: 100%; min-width: 0; }
+            .saved-leaderboard-entry { grid-template-columns:28px 36px minmax(0,1fr); }
+            .saved-leaderboard-value { grid-column:3; text-align:right; }
         }
     </style>
 </head>
@@ -288,8 +303,12 @@
 
                     <div class="charts-grid">
                         <div class="chart-card full-width">
-                            <div class="chart-card-header"><h3><i class="fas fa-chart-line"></i> Daily Sales Revenue &amp; Profit</h3><span class="chart-badge">Saved Sales</span></div>
+                            <div class="chart-card-header"><h3><i class="fas fa-chart-line"></i> Daily Sales Revenue &amp; Minor Sales Revenue</h3><span class="chart-badge">Saved Sales</span></div>
                             <div class="chart-wrapper tall"><canvas id="savedSalesTrendChart"></canvas></div>
+                        </div>
+                        <div class="chart-card full-width">
+                            <div class="chart-card-header"><h3><i class="fas fa-chart-area"></i> Daily Profit &amp; Discount</h3><span class="chart-badge">Saved Sales</span></div>
+                            <div class="chart-wrapper tall"><canvas id="savedProfitDiscountChart"></canvas></div>
                         </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-chart-pie"></i> Sales Revenue by Network</h3><span class="chart-badge">Saved Sales rows</span></div>
@@ -300,16 +319,39 @@
                             <div class="chart-wrapper"><canvas id="savedAssetChart"></canvas></div>
                         </div>
                         <div class="chart-card">
-                            <div class="chart-card-header"><h3><i class="fas fa-users"></i> Top Customer Revenue</h3><span class="chart-badge">Saved Customer Sales</span></div>
+                            <div class="chart-card-header"><h3><i class="fas fa-users"></i> Top Customer Sales Revenue</h3><span class="chart-badge">Saved Customer Sales</span></div>
                             <div class="chart-wrapper"><canvas id="savedCustomerChart"></canvas></div>
                         </div>
                         <div class="chart-card">
-                            <div class="chart-card-header"><h3><i class="fas fa-user-tie"></i> Top Sales Manager Revenue</h3><span class="chart-badge">Saved Managers</span></div>
+                            <div class="chart-card-header"><h3><i class="fas fa-user-tie"></i> Top Sales Manager Sales Revenue</h3><span class="chart-badge">Saved Managers</span></div>
                             <div class="chart-wrapper"><canvas id="savedManagerChart"></canvas></div>
                         </div>
                         <div class="chart-card">
-                            <div class="chart-card-header"><h3><i class="fas fa-exchange-alt"></i> Stock Added vs Allocated</h3><span class="chart-badge">Saved daily units</span></div>
+                            <div class="chart-card-header"><h3><i class="fas fa-exchange-alt"></i> Stock Added vs Deducted</h3><span class="chart-badge">Saved daily units</span></div>
                             <div class="chart-wrapper"><canvas id="savedStockFlowChart"></canvas></div>
+                        </div>
+
+                        <div class="leaderboard-card">
+                            <h3><i class="fas fa-crown"></i> Saved Report Leaderboards</h3>
+                            <div class="saved-leaderboard-toolbar">
+                                <label for="saved-leaderboard-metric">Leaderboard option</label>
+                                <select id="saved-leaderboard-metric" class="filter-control">
+                                    <option value="revenue" selected>Sales Revenue</option>
+                                    <option value="profit">Profit</option>
+                                    <option value="units">Units</option>
+                                    <option value="sales">Number of Sales</option>
+                                </select>
+                            </div>
+                            <div class="saved-leaderboard-grid">
+                                <section class="saved-leaderboard-panel">
+                                    <h4><i class="fas fa-user-tie"></i> Top Sales Managers</h4>
+                                    <div id="saved-manager-leaderboard"></div>
+                                </section>
+                                <section class="saved-leaderboard-panel">
+                                    <h4><i class="fas fa-users"></i> Top Customers</h4>
+                                    <div id="saved-customer-leaderboard"></div>
+                                </section>
+                            </div>
                         </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-user-clock"></i> Attendance Status</h3><span class="chart-badge">Saved Attendance</span></div>
@@ -347,10 +389,10 @@
         const SAVED_REPORT_TYPES = {
             sales: {
                 label: 'Sales',
-                metrics: [['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Revenue'], ['discount', 'Discounts'],
-                    ['cost', 'Cost'], ['profit', 'Profit'], ['minorSalesCount', 'Minor sales'], ['minorSalesRevenue', 'Minor sales revenue'],
-                    ['mainSalesCount', 'Main sales'], ['mainSalesRevenue', 'Main sales revenue']],
-                columns: [['product', 'Product'], ['quantity', 'Quantity sold'], ['revenue', 'Revenue'], ['cost', 'Cost'], ['profit', 'Profit']]
+                metrics: [['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['turnover', 'Turnover'],
+                    ['cost', 'Cost'], ['profit', 'Profit'], ['minorSalesCount', 'Minor sales'], ['minorSalesRevenue', 'Minor Sales Revenue'],
+                    ['mainSalesCount', 'Main sales'], ['mainSalesRevenue', 'Main Sales Revenue']],
+                columns: [['product', 'Product'], ['quantity', 'Quantity sold'], ['revenue', 'Sales Revenue'], ['discount', 'Discount'], ['cost', 'Cost'], ['profit', 'Profit']]
             },
             assets: {
                 label: 'Assets',
@@ -370,15 +412,15 @@
             customerSales: {
                 label: 'Customers',
                 metrics: [['entityCount', 'Customers'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'],
-                    ['revenue', 'Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
-                columns: [['customer', 'Customer'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Revenue'],
+                    ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
+                columns: [['customer', 'Customer'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'],
                     ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']]
             },
             salesManagers: {
                 label: 'Sales Managers',
                 metrics: [['entityCount', 'Sales managers'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'],
-                    ['revenue', 'Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
-                columns: [['salesManager', 'Sales manager'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Revenue'],
+                    ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
+                columns: [['salesManager', 'Sales manager'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'],
                     ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']]
             },
             stockAdditions: {
@@ -1180,7 +1222,7 @@
         function savedReportMetricTone(key, value) {
             if (/discount/i.test(key)) return 'metric-discount';
             if (/profit/i.test(key)) return Number(value) < 0 ? 'metric-loss' : 'metric-profit';
-            if (/revenue|selling|value/i.test(key)) return 'metric-revenue';
+            if (/revenue|selling|value|turnover/i.test(key)) return 'metric-revenue';
             if (/cost/i.test(key)) return 'metric-cost';
             if (/quantity|itemsSold|unit/i.test(key)) return 'metric-volume';
             if (/count|staff/i.test(key)) return 'metric-count';
@@ -1242,7 +1284,7 @@
             savedReportMetrics.innerHTML = config.metrics.map(metric => {
                 const value = reportNumber(data.summary[metric[0]]);
                 const tone = savedReportMetricTone(metric[0], value);
-                const formatted = /revenue|discount|cost|profit|value/i.test(metric[0])
+                const formatted = /revenue|turnover|discount|cost|profit|value/i.test(metric[0])
                     ? fmtCurrency(value) : fmtNumber(value);
                 return '<div class="saved-report-metric"><div class="saved-report-metric-icon"><i class="fas ' +
                     savedReportMetricIcon(metric[0]) + '" aria-hidden="true"></i></div><div class="saved-report-metric-info">' +
@@ -1310,6 +1352,7 @@
 
                 renderSavedReportData();
                 renderSavedDailyCharts();
+                renderSavedLeaderboards();
             } catch (e) {
                 console.error('[Reports] recompute error:', e);
             }
@@ -1394,7 +1437,7 @@
         function renderSavedDailyCharts() {
             if (typeof Chart === 'undefined') return;
             const entries = Object.keys(savedDailyReports).sort().map(date => savedDailyReports[date]);
-            const salesLabels = [], salesRevenue = [], salesProfit = [];
+            const salesLabels = [], salesRevenue = [], minorSalesRevenue = [], salesProfit = [], salesDiscount = [];
             const networkRevenue = Object.create(null);
             entries.forEach(report => {
                 const sales = report.sales;
@@ -1402,6 +1445,8 @@
                     salesLabels.push(report.date);
                     salesRevenue.push(reportNumber(sales.summary.revenue));
                     salesProfit.push(reportNumber(sales.summary.profit));
+                    salesDiscount.push(reportNumber(sales.summary.discount));
+                    minorSalesRevenue.push(reportNumber(sales.summary.minorSalesRevenue));
                 }
                 (sales && sales.rows || []).forEach(row => {
                     const network = String(row.network || 'Other').toLowerCase();
@@ -1414,7 +1459,17 @@
                 type: 'line',
                 data: { labels: salesLabels.length ? salesLabels : ['No data'], datasets: [
                     { label: 'Sales Revenue', data: salesRevenue.length ? salesRevenue : [0], borderColor: CHART_COLORS.info, backgroundColor: 'rgba(14,165,233,.12)', fill: true, tension: .35 },
-                    { label: 'Profit', data: salesProfit.length ? salesProfit : [0], borderColor: CHART_COLORS.success, backgroundColor: 'rgba(34,197,94,.08)', fill: true, tension: .35 }
+                    { label: 'Minor Sales Revenue', data: minorSalesRevenue.length ? minorSalesRevenue : [0], borderColor: CHART_COLORS.warning, backgroundColor: 'rgba(245,158,11,.08)', fill: true, tension: .35 }
+                ] },
+                options: baseChartOptions(true)
+            });
+            const profitCtx = document.getElementById('savedProfitDiscountChart');
+            destroyChart('savedProfitDiscount');
+            charts.savedProfitDiscount = new Chart(profitCtx.getContext('2d'), {
+                type: 'line',
+                data: { labels: salesLabels.length ? salesLabels : ['No data'], datasets: [
+                    { label: 'Profit', data: salesProfit.length ? salesProfit : [0], borderColor: CHART_COLORS.success, backgroundColor: 'rgba(34,197,94,.08)', fill: true, tension: .35 },
+                    { label: 'Discount', data: salesDiscount.length ? salesDiscount : [0], borderColor: CHART_COLORS.secondary, backgroundColor: 'rgba(249,115,22,.08)', fill: true, tension: .35 }
                 ] },
                 options: baseChartOptions(true)
             });
@@ -1454,8 +1509,63 @@
                     options: Object.assign(baseChartOptions(false), { indexAxis: 'y' })
                 });
             }
-            renderTopBar('savedCustomerChart', 'savedCustomer', topRows('customerSales', 'customer'), 'customer', 'Revenue');
-            renderTopBar('savedManagerChart', 'savedManager', topRows('salesManagers', 'salesManager'), 'salesManager', 'Revenue');
+
+            function savedPersonImage(row, type) {
+                const direct = row.image || row.profilePicture || row.profileImage || row.photoURL || row.avatar ||
+                    row.customerImage || row.salesManagerImage;
+                if (direct) return direct;
+                const name = type === 'customerSales' ? row.customer : row.salesManager;
+                const user = users.find(item => {
+                    const itemName = item.fullName || item.name || item.customerName || item.displayName || '';
+                    return String(itemName).toLowerCase() === String(name || '').toLowerCase();
+                });
+                return user && (user.profilePicture || user.profileImage || user.photoURL || user.avatar) || '';
+            }
+            function leaderboardLevel(rank) {
+                return ['Diamond', 'Gold', 'Silver', 'Bronze', 'Copper'][rank - 1] || 'Rookie';
+            }
+            function leaderboardMetric(row, metric) {
+                if (metric === 'profit') return reportNumber(row.profit);
+                if (metric === 'units') return reportNumber(row.itemsSold);
+                if (metric === 'sales') return reportNumber(row.saleCount);
+                return reportNumber(row.revenue);
+            }
+            function leaderboardValue(metric, value) {
+                return metric === 'revenue' || metric === 'profit'
+                    ? fmtCurrency(value) : fmtNumber(value);
+            }
+            function renderLeaderboardPanel(containerId, type, metric) {
+                const container = document.getElementById(containerId);
+                const identityKey = type === 'customerSales' ? 'customer' : 'salesManager';
+                const rows = buildSavedReportData(type).rows.slice().sort((a, b) =>
+                    leaderboardMetric(b, metric) - leaderboardMetric(a, metric)).slice(0, 5);
+                if (!rows.length) {
+                    container.innerHTML = '<div class="empty-chart"><p>No saved leaderboard data</p></div>';
+                    return;
+                }
+                container.innerHTML = rows.map((row, index) => {
+                    const rank = index + 1;
+                    const name = String(row[identityKey] || 'Unknown');
+                    const image = savedPersonImage(row, type);
+                    const avatar = image
+                        ? '<div class="saved-leaderboard-avatar"><img src="' + escapeHtml(image) + '" alt=""></div>'
+                        : '<div class="saved-leaderboard-avatar">' + escapeHtml(getInitials(name)) + '</div>';
+                    const crown = rank <= 3 ? '<i class="fas fa-crown"></i>' : '<i class="fas fa-medal"></i>';
+                    return '<div class="saved-leaderboard-entry">' +
+                        '<div class="saved-leaderboard-rank">' + crown + '</div>' + avatar +
+                        '<div><div class="saved-leaderboard-name">' + escapeHtml(name) +
+                        '</div><div class="saved-leaderboard-level">Rank ' + rank + ' - ' + leaderboardLevel(rank) + '</div></div>' +
+                        '<div class="saved-leaderboard-value">' + escapeHtml(leaderboardValue(metric, leaderboardMetric(row, metric))) +
+                        '</div></div>';
+                }).join('');
+            }
+            function renderSavedLeaderboards() {
+                const metric = document.getElementById('saved-leaderboard-metric').value || 'revenue';
+                renderLeaderboardPanel('saved-manager-leaderboard', 'salesManagers', metric);
+                renderLeaderboardPanel('saved-customer-leaderboard', 'customerSales', metric);
+            }
+            renderTopBar('savedCustomerChart', 'savedCustomer', topRows('customerSales', 'customer'), 'customer', 'Sales Revenue');
+            renderTopBar('savedManagerChart', 'savedManager', topRows('salesManagers', 'salesManager'), 'salesManager', 'Sales Revenue');
 
             const stockLabels = [], addedUnits = [], allocatedUnits = [];
             entries.forEach(report => {
@@ -1469,7 +1579,7 @@
                 type: 'bar',
                 data: { labels: stockLabels.length ? stockLabels : ['No data'], datasets: [
                     { label: 'Units Added', data: addedUnits.length ? addedUnits : [0], backgroundColor: CHART_COLORS.success, borderRadius: 7 },
-                    { label: 'Units Allocated', data: allocatedUnits.length ? allocatedUnits : [0], backgroundColor: CHART_COLORS.warning, borderRadius: 7 }
+                    { label: 'Units Deducted', data: allocatedUnits.length ? allocatedUnits : [0], backgroundColor: CHART_COLORS.warning, borderRadius: 7 }
                 ] },
                 options: baseChartOptions(true)
             });
@@ -1913,6 +2023,7 @@
                 });
             });
             document.getElementById('apply-saved-report-filters').addEventListener('click', renderSavedReportData);
+            document.getElementById('saved-leaderboard-metric').addEventListener('change', renderSavedLeaderboards);
             document.getElementById('sync-report-data-btn').addEventListener('click', syncReportData);
             document.getElementById('reset-saved-report-filters').addEventListener('click', () => {
                 savedReportSearch.value = '';
