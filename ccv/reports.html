@@ -105,34 +105,17 @@
         .chart-wrapper { position: relative; width: 100%; height: 300px; }
         .chart-wrapper.tall { height: 360px; }
 
-        .leaderboard-card { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow); margin-bottom: 20px; }
-        .leaderboard-card h3 { font-size: 0.95rem; font-weight: 800; color: var(--text-color); margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
-        .leaderboard-card h3 i { color: var(--primary); background: rgba(220, 38, 38, 0.1); padding: 8px; border-radius: 8px; font-size: 0.9rem; }
-        .leaderboard-list { display: flex; flex-direction: column; gap: 10px; }
-        .leaderboard-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg-color); border-radius: var(--radius-sm); border: 1px solid var(--border-color); transition: var(--transition); }
-        .leaderboard-item:hover { border-color: var(--primary); transform: translateX(3px); }
-        .leaderboard-rank { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; color: #fff; background: var(--text-muted); flex-shrink: 0; }
-        .leaderboard-rank.top1 { background: linear-gradient(135deg, #f1c40f, #d4ac0d); }
-        .leaderboard-rank.top2 { background: linear-gradient(135deg, #bdc3c7, #95a5a6); }
-        .leaderboard-rank.top3 { background: linear-gradient(135deg, #cd7f32, #a0522d); }
-        .leaderboard-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); flex-shrink: 0; overflow: hidden; }
-        .leaderboard-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .leaderboard-info { flex: 1; min-width: 0; }
-        .leaderboard-name { font-weight: 700; font-size: 0.85rem; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .leaderboard-meta { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .leaderboard-value { font-weight: 800; font-size: 0.9rem; color: var(--primary); white-space: nowrap; }
-        .saved-leaderboard-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; }
-        .saved-leaderboard-toolbar label { color:var(--text-muted); font-size:.72rem; font-weight:700; text-transform:uppercase; }
-        .saved-leaderboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-        .saved-leaderboard-panel { background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; box-shadow:var(--shadow); }
-        .saved-leaderboard-panel h4 { margin:0 0 14px; display:flex; align-items:center; gap:8px; font-size:.95rem; }
-        .saved-leaderboard-entry { display:grid; grid-template-columns:34px 42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px; margin-bottom:8px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:10px; }
-        .saved-leaderboard-rank { text-align:center; color:#b45309; font-size:1.05rem; }
-        .saved-leaderboard-avatar { width:42px; height:42px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-weight:800; }
-        .saved-leaderboard-avatar img { width:100%; height:100%; object-fit:cover; }
-        .saved-leaderboard-name { font-weight:800; font-size:.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .saved-leaderboard-level { color:var(--text-muted); font-size:.68rem; font-weight:700; text-transform:uppercase; }
-        .saved-leaderboard-value { font-weight:900; color:var(--primary); white-space:nowrap; }
+        .top-report-list { display:flex; flex-direction:column; gap:10px; }
+        .top-report-entry { display:grid; grid-template-columns:34px 42px minmax(0,1fr) auto; align-items:center; gap:10px; padding:11px 12px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:12px; }
+        .top-report-rank { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:#94a3b8; font-weight:900; font-size:.75rem; }
+        .top-report-entry:nth-child(1) .top-report-rank { background:linear-gradient(135deg,#f6c344,#d97706); }
+        .top-report-entry:nth-child(2) .top-report-rank { background:linear-gradient(135deg,#d7dde5,#64748b); }
+        .top-report-entry:nth-child(3) .top-report-rank { background:linear-gradient(135deg,#d97706,#92400e); }
+        .top-report-avatar { width:42px; height:42px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-weight:900; }
+        .top-report-avatar img { width:100%; height:100%; object-fit:cover; }
+        .top-report-name { font-weight:900; font-size:.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .top-report-meta { color:var(--text-muted); font-size:.68rem; }
+        .top-report-value { color:var(--primary); font-weight:900; font-size:.88rem; white-space:nowrap; }
 
         .table-section { background: var(--card-bg); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow); margin-bottom: 20px; overflow-x: auto; }
         .table-section h3 { font-size: 0.95rem; font-weight: 800; color: var(--text-color); margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
@@ -172,13 +155,12 @@
             .filter-bar .date-range { justify-content: flex-start; }
             .chart-card { padding: 14px; }
             .chart-card-header { flex-direction: column; align-items: flex-start; }
-            .saved-leaderboard-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
             .kpi-grid { grid-template-columns: 1fr; }
             .filter-bar .filter-group, .filter-control { width: 100%; min-width: 0; }
-            .saved-leaderboard-entry { grid-template-columns:28px 36px minmax(0,1fr); }
-            .saved-leaderboard-value { grid-column:3; text-align:right; }
+            .top-report-entry { grid-template-columns:28px 36px minmax(0,1fr); }
+            .top-report-value { grid-column:3; text-align:right; }
         }
     </style>
 </head>
@@ -266,7 +248,7 @@
                     </div>
 
                     <div class="table-section" id="saved-daily-report-section">
-                        <h3><i class="fas fa-layer-group"></i> Saved Daily Report Data <span id="saved-report-range-label" style="margin-left:auto;color:var(--text-muted);font-size:.72rem;"></span></h3>
+                        <h3><i class="fas fa-layer-group"></i> Saved Daily Report Data <span id="saved-report-range-label" style="margin-left:auto;color:var(--text-muted);font-size:.72rem;"></span><span id="saved-report-date-count" style="color:var(--text-muted);font-size:.72rem;"></span></h3>
                         <p class="saved-report-note">Includes saved Sales, Assets, Customer Sales, Sales Managers, Stock Additions, Stock Allocations and Attendance reports. Asset totals use the latest saved snapshot in the selected date range. Advanced filters narrow detail rows; summary metrics show the full selected date range.</p>
                         <div class="saved-report-tabs" role="tablist" aria-label="Saved daily report type">
                             <button class="saved-report-tab active" role="tab" aria-selected="true" data-saved-report="sales">Sales</button>
@@ -324,39 +306,17 @@
                         </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-users"></i> Top Customer Sales Revenue</h3><span class="chart-badge">Saved Customer Sales</span></div>
-                            <div class="chart-wrapper"><canvas id="savedCustomerChart"></canvas></div>
+                            <div class="top-report-list" id="savedCustomerList"></div>
                         </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-user-tie"></i> Top Sales Manager Sales Revenue</h3><span class="chart-badge">Saved Managers</span></div>
-                            <div class="chart-wrapper"><canvas id="savedManagerChart"></canvas></div>
+                            <div class="top-report-list" id="savedManagerList"></div>
                         </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-exchange-alt"></i> Stock Added vs Deducted</h3><span class="chart-badge">Saved daily units</span></div>
                             <div class="chart-wrapper"><canvas id="savedStockFlowChart"></canvas></div>
                         </div>
 
-                        <div class="leaderboard-card">
-                            <h3><i class="fas fa-crown"></i> Saved Report Leaderboards</h3>
-                            <div class="saved-leaderboard-toolbar">
-                                <label for="saved-leaderboard-metric">Leaderboard option</label>
-                                <select id="saved-leaderboard-metric" class="filter-control">
-                                    <option value="revenue" selected>Sales Revenue</option>
-                                    <option value="profit">Profit</option>
-                                    <option value="units">Units</option>
-                                    <option value="sales">Number of Sales</option>
-                                </select>
-                            </div>
-                            <div class="saved-leaderboard-grid">
-                                <section class="saved-leaderboard-panel">
-                                    <h4><i class="fas fa-user-tie"></i> Top Sales Managers</h4>
-                                    <div id="saved-manager-leaderboard"></div>
-                                </section>
-                                <section class="saved-leaderboard-panel">
-                                    <h4><i class="fas fa-users"></i> Top Customers</h4>
-                                    <div id="saved-customer-leaderboard"></div>
-                                </section>
-                            </div>
-                        </div>
                         <div class="chart-card">
                             <div class="chart-card-header"><h3><i class="fas fa-user-clock"></i> Attendance Status</h3><span class="chart-badge">Saved Attendance</span></div>
                             <div class="chart-wrapper"><canvas id="savedAttendanceChart"></canvas></div>
@@ -396,7 +356,7 @@
                 metrics: [['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['turnover', 'Turnover'],
                     ['cost', 'Cost'], ['profit', 'Profit'], ['minorSalesCount', 'Minor sales'], ['minorSalesRevenue', 'Minor Sales Revenue'],
                     ['mainSalesCount', 'Main sales'], ['mainSalesRevenue', 'Main Sales Revenue']],
-                columns: [['product', 'Product'], ['quantity', 'Quantity sold'], ['revenue', 'Sales Revenue'], ['discount', 'Discount'], ['cost', 'Cost'], ['profit', 'Profit']]
+                columns: [['product', 'Product'], ['quantity', 'Quantity sold'], ['revenue', 'Sales Revenue'], ['discount', 'Discount'], ['cost', 'Cost'], ['profit', 'Profit'], ['salesRevenueMargin', 'Sales Revenue Margin']]
             },
             assets: {
                 label: 'Assets',
@@ -418,14 +378,14 @@
                 metrics: [['entityCount', 'Customers'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'],
                     ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
                 columns: [['customer', 'Customer'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'],
-                    ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']]
+                    ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit'], ['salesRevenueMargin', 'Sales Revenue Margin']]
             },
             salesManagers: {
                 label: 'Sales Managers',
                 metrics: [['entityCount', 'Sales managers'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'],
                     ['revenue', 'Sales Revenue'], ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']],
                 columns: [['salesManager', 'Sales manager'], ['saleCount', 'Sales'], ['itemsSold', 'Items sold'], ['revenue', 'Sales Revenue'],
-                    ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit']]
+                    ['discount', 'Discounts'], ['cost', 'Cost'], ['profit', 'Profit'], ['salesRevenueMargin', 'Sales Revenue Margin']]
             },
             stockAdditions: {
                 label: 'Stock Additions',
@@ -521,8 +481,6 @@
         const cacheStatusEl = document.getElementById('cache-status');
         const liveStatusText = document.getElementById('live-status-text');
         const kpiGrid = document.getElementById('kpi-grid');
-        const leaderboardList = document.getElementById('leaderboard-list');
-        const leaderboardBadge = document.getElementById('leaderboard-badge');
         const dateFromInput = document.getElementById('date-from');
         const dateToInput = document.getElementById('date-to');
         const datePreset = document.getElementById('report-date-preset');
@@ -1428,7 +1386,7 @@
                     '</div><div class="saved-report-metric-value ' + tone + '">' + escapeHtml(formatted) +
                     '</div></div></div>';
             });
-            if (['sales', 'customerSales', 'salesManagers'].indexOf(type) !== -1) {
+            if (type === 'sales') {
                 const current = data.summary;
                 const previous = buildComparisonSavedReportData(type).summary;
                 const revenueDiff = reportNumber(current.revenue) - reportNumber(previous.revenue);
@@ -1446,6 +1404,18 @@
                     '</div><div class="saved-report-metric-sub">' + escapeHtml(getComparisonLabel()) + '</div></div></div>'
                 );
             }
+            const previousRows = ['sales', 'customerSales', 'salesManagers'].indexOf(type) !== -1
+                ? buildComparisonSavedReportData(type).rows : [];
+            const previousByIdentity = {};
+            previousRows.forEach(row => { previousByIdentity[reportRowIdentity(type, row)] = row; });
+            const rowsWithMargin = filteredRows.map(row => {
+                if (['sales', 'customerSales', 'salesManagers'].indexOf(type) === -1) return row;
+                const previousRow = previousByIdentity[reportRowIdentity(type, row)];
+                return Object.assign({}, row, {
+                    salesRevenueMargin: previousRow
+                        ? reportNumber(row.revenue) - reportNumber(previousRow.revenue) : 'N/A'
+                });
+            });
             savedReportMetrics.innerHTML = metricCards.join('');
             const columns = data.columns || config.columns.map(column => ({ key: column[0], label: column[1] }));
             savedReportTableHead.innerHTML = '<tr>' + columns.map(column =>
@@ -1459,7 +1429,7 @@
                     '" class="text-center">No report rows match these filters.</td></tr>';
             } else {
                 const amountKeys = /revenue|discount|cost|profit|value/i;
-                savedReportTableBody.innerHTML = filteredRows.map(row => '<tr>' + columns.map(column => {
+                savedReportTableBody.innerHTML = rowsWithMargin.map(row => '<tr>' + columns.map(column => {
                     const key = typeof column === 'string' ? column : column.key;
                     const value = row[key];
                     if (key === 'product') return '<td><strong>' + escapeHtml(value || 'Unknown product') + '</strong></td>';
@@ -1477,6 +1447,13 @@
             const filtersActive = !!(savedReportSearch.value || savedReportProductFilter.value ||
                 savedReportNetworkFilter.value || savedReportCategoryFilter.value || savedReportPersonFilter.value ||
                 Object.keys(savedReportRangeFilters).some(key => savedReportRangeFilters[key].value !== ''));
+            const currentMap = periodUnit === 'months' ? savedMonthlyReports :
+                periodUnit === 'years' ? savedAnnualReports : savedDailyReports;
+            const cachedDateCount = Object.keys(currentMap).length;
+            const dateCount = periodUnit === 'days' || periodUnit === 'weeks'
+                ? enumerateDateKeys().length : cachedDateCount;
+            document.getElementById('saved-report-date-count').textContent =
+                dateCount + ' selected date(s) · ' + cachedDateCount + ' cached date(s)';
             savedReportRowCount.textContent = filteredRows.length + ' of ' + data.rows.length +
                 ' detail rows shown for ' + config.label + '.' +
                 (filtersActive ? ' Summary metrics above remain range-wide.' : '') +
@@ -1507,7 +1484,6 @@
 
                 renderSavedReportData();
                 renderSavedDailyCharts();
-                renderSavedLeaderboards();
             } catch (e) {
                 console.error('[Reports] recompute error:', e);
             }
@@ -1676,51 +1652,28 @@
                 });
                 return user && (user.profilePicture || user.profileImage || user.photoURL || user.avatar) || '';
             }
-            function leaderboardLevel(rank) {
-                return ['Diamond', 'Gold', 'Silver', 'Bronze', 'Copper'][rank - 1] || 'Rookie';
-            }
-            function leaderboardMetric(row, metric) {
-                if (metric === 'profit') return reportNumber(row.profit);
-                if (metric === 'units') return reportNumber(row.itemsSold);
-                if (metric === 'sales') return reportNumber(row.saleCount);
-                return reportNumber(row.revenue);
-            }
-            function leaderboardValue(metric, value) {
-                return metric === 'revenue' || metric === 'profit'
-                    ? fmtCurrency(value) : fmtNumber(value);
-            }
-            function renderLeaderboardPanel(containerId, type, metric) {
+            function renderTopList(containerId, type, identityKey) {
+                const rows = topRows(type, identityKey).slice(0, 5);
                 const container = document.getElementById(containerId);
-                const identityKey = type === 'customerSales' ? 'customer' : 'salesManager';
-                const rows = buildSavedReportData(type).rows.slice().sort((a, b) =>
-                    leaderboardMetric(b, metric) - leaderboardMetric(a, metric)).slice(0, 5);
                 if (!rows.length) {
-                    container.innerHTML = '<div class="empty-chart"><p>No saved leaderboard data</p></div>';
+                    container.innerHTML = '<div class="empty-chart"><p>No saved report data</p></div>';
                     return;
                 }
                 container.innerHTML = rows.map((row, index) => {
-                    const rank = index + 1;
                     const name = String(row[identityKey] || 'Unknown');
                     const image = savedPersonImage(row, type);
                     const avatar = image
-                        ? '<div class="saved-leaderboard-avatar"><img src="' + escapeHtml(image) + '" alt=""></div>'
-                        : '<div class="saved-leaderboard-avatar">' + escapeHtml(getInitials(name)) + '</div>';
-                    const crown = '<i class="fas fa-crown"></i>';
-                    return '<div class="saved-leaderboard-entry">' +
-                        '<div class="saved-leaderboard-rank">' + crown + '</div>' + avatar +
-                        '<div><div class="saved-leaderboard-name">' + escapeHtml(name) +
-                        '</div><div class="saved-leaderboard-level">Rank ' + rank + ' - ' + leaderboardLevel(rank) + '</div></div>' +
-                        '<div class="saved-leaderboard-value">' + escapeHtml(leaderboardValue(metric, leaderboardMetric(row, metric))) +
-                        '</div></div>';
+                        ? '<div class="top-report-avatar"><img src="' + escapeHtml(image) + '" alt=""></div>'
+                        : '<div class="top-report-avatar">' + escapeHtml(getInitials(name)) + '</div>';
+                    return '<div class="top-report-entry"><div class="top-report-rank">' + (index + 1) +
+                        '</div>' + avatar + '<div><div class="top-report-name">' + escapeHtml(name) +
+                        '</div><div class="top-report-meta">' + fmtNumber(row.saleCount || 0) +
+                        ' sale(s) - ' + fmtCurrency(row.profit || 0) + ' profit</div></div>' +
+                        '<div class="top-report-value">' + fmtCurrency(row.revenue || 0) + '</div></div>';
                 }).join('');
             }
-            function renderSavedLeaderboards() {
-                const metric = document.getElementById('saved-leaderboard-metric').value || 'revenue';
-                renderLeaderboardPanel('saved-manager-leaderboard', 'salesManagers', metric);
-                renderLeaderboardPanel('saved-customer-leaderboard', 'customerSales', metric);
-            }
-            renderTopBar('savedCustomerChart', 'savedCustomer', topRows('customerSales', 'customer'), 'customer', 'Sales Revenue');
-            renderTopBar('savedManagerChart', 'savedManager', topRows('salesManagers', 'salesManager'), 'salesManager', 'Sales Revenue');
+            renderTopList('savedCustomerList', 'customerSales', 'customer');
+            renderTopList('savedManagerList', 'salesManagers', 'salesManager');
 
             const stockLabels = [], addedUnits = [], allocatedUnits = [];
             entries.forEach(report => {
@@ -2003,44 +1956,6 @@
         }
 
         // ============================================================
-        // LEADERBOARD (from staffStatsMap)
-        // ============================================================
-        function renderLeaderboard() {
-            const entries = Object.values(staffStatsMap).filter(e => e && (e.totalSalesCount || 0) > 0);
-            entries.sort((a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0));
-            const top = entries.slice(0, 5);
-
-            leaderboardBadge.textContent = getRangeLabel();
-
-            if (top.length === 0) {
-                leaderboardList.innerHTML = '<div class="empty-chart"><i class="fas fa-trophy"></i><p>No sales in this period</p></div>';
-                return;
-            }
-
-            leaderboardList.innerHTML = top.map((s, i) => {
-                const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
-                const user = users.find(u => u.id === s.userId || u.uid === s.userId);
-                const name = (user && user.fullName) || s.staffName || 'Unknown';
-                const avatar = (user && (user.profilePicture || user.profileImage)) || null;
-                const avatarHtml = avatar
-                    ? `<div class="leaderboard-avatar"><img src="${escapeHtml(avatar)}" alt=""></div>`
-                    : `<div class="leaderboard-avatar">${escapeHtml(getInitials(name))}</div>`;
-                const profitStr = canSeeProfit ? ' - ' + fmtCurrency(s.totalProfit || 0) + ' profit' : '';
-                return `
-                    <div class="leaderboard-item">
-                        <div class="leaderboard-rank ${rankClass}">${i + 1}</div>
-                        ${avatarHtml}
-                        <div class="leaderboard-info">
-                            <div class="leaderboard-name">${escapeHtml(name)}</div>
-                            <div class="leaderboard-meta">${fmtNumber(s.totalSalesCount || 0)} sale(s)${profitStr}</div>
-                        </div>
-                        <div class="leaderboard-value">${fmtCurrency(s.totalRevenue || 0)}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ============================================================
         // PRODUCT PERFORMANCE (stock only - sales per-product not in stats docs)
         // ============================================================
         function renderProductPerformance() {
@@ -2218,7 +2133,6 @@
                 });
             });
             document.getElementById('apply-saved-report-filters').addEventListener('click', renderSavedReportData);
-            document.getElementById('saved-leaderboard-metric').addEventListener('change', renderSavedLeaderboards);
             document.getElementById('sync-report-data-btn').addEventListener('click', syncReportData);
             document.getElementById('reset-saved-report-filters').addEventListener('click', () => {
                 savedReportSearch.value = '';
