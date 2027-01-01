@@ -836,7 +836,7 @@
                     defaultRows = {
                         yesterdayBalance: yesterdayBalance,
                         stock: stock,
-                        sales: transactionTotals.sales + stock + discounts,
+                        sales: transactionTotals.sales + stock,
                         minorSales: transactionTotals.minorSales,
                         discounts: transactionTotals.discounts,
                         mtnOrder: transactionTotals.mtnOrder,
@@ -1505,7 +1505,7 @@
             const stockVal = Number(totals.stock) || 0;
             const minorVal = Number(totals.minorSales) || 0;
             const discountVal = Number(totals.discounts) || 0;
-            const salesVal = (Number(totals.sales) || 0) + stockVal + discountVal;
+            const salesVal = (Number(totals.sales) || 0) + stockVal;
             const mtnOrderVal = Number(totals.mtnOrder) || 0;
             const airtelOrderVal = Number(totals.airtelOrder) || 0;
             const gloOrderVal = Number(totals.gloOrder) || 0;
